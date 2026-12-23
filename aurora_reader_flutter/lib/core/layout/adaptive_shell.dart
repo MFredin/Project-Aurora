@@ -48,7 +48,7 @@ class AdaptiveShell extends StatelessWidget {
       extendBody: true,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: AuroraColors.cosmos.withOpacity(0.95),
+          color: AuroraColors.cosmos,
           border: Border(
             top: BorderSide(
               color: AuroraColors.border.withOpacity(0.6),
@@ -88,7 +88,7 @@ class AdaptiveShell extends StatelessWidget {
         children: [
           Container(
             decoration: BoxDecoration(
-              color: AuroraColors.cosmos.withOpacity(0.95),
+              color: AuroraColors.cosmos,
               border: Border(
                 right: BorderSide(
                   color: AuroraColors.border.withOpacity(0.6),
