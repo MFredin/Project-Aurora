@@ -22,3 +22,13 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// file_picker leaves out its Kotlin compiler on Android Gradle plugin 9, expecting
+// built-in Kotlin, which Flutter keeps off. Without it the plugin has no code.
+subprojects {
+    if (name == "file_picker") {
+        plugins.withId("com.android.library") {
+            apply(plugin = "org.jetbrains.kotlin.android")
+        }
+    }
+}
