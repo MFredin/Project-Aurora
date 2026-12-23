@@ -1,5 +1,5 @@
 import 'dart:typed_data';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
@@ -319,6 +319,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
                   ),
 
+                  // Search, filters and count only once there is something to find
+                  if (allBooks.isNotEmpty) ...[
                   // Search bar
                   SliverToBoxAdapter(
                     child: Padding(
@@ -404,9 +406,22 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
                   ),
 
+                  ],
+
                   // Content
-                  if (books.isEmpty)
+                  if (allBooks.isEmpty)
                     SliverFillRemaining(child: _buildEmptyState())
+                  else if (books.isEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(40),
+                        child: Text(
+                          'No books match.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AuroraColors.textSecondary),
+                        ),
+                      ),
+                    )
                   else if (_selectedFilter == 'Want to Read' && !_isGridView)
                     _buildReorderableList(books, allBooks)
                   else if (_isGridView)
@@ -414,7 +429,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   else
                     _buildSliverList(books),
 
-                  const SliverToBoxAdapter(child: SizedBox(height: 100)),
+                  // Room to scroll the last books clear of the bottom bar
+                  if (allBooks.isNotEmpty)
+                    const SliverToBoxAdapter(child: SizedBox(height: 100)),
                 ],
               ),
 
@@ -655,49 +672,64 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
+  /// Fits between the header and the bottom bar; the artwork shrinks, or is
+  /// left out, so the import button is visible without scrolling.
   Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(40),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              'assets/brand/huginn-${AuroraColors.isDark ? 'dark' : 'light'}.png',
-              height: 200,
-              excludeFromSemantics: true,
+    final onPhone = defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.android;
+    return LayoutBuilder(builder: (context, box) {
+      final bottomBar = MediaQuery.paddingOf(context).bottom;
+      final room = box.maxHeight - bottomBar;
+      // About 220px goes to the text, button and padding.
+      final art = (room - 220).clamp(0.0, 220.0);
+      return SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: bottomBar),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: room < 0 ? 0 : room),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (art >= 90) ...[
+                  Image.asset(
+                    'assets/brand/huginn-${AuroraColors.isDark ? 'dark' : 'light'}.png',
+                    height: art,
+                    excludeFromSemantics: true,
+                  ),
+                  const SizedBox(height: 20),
+                ],
+                Text(
+                  'Your library is empty',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: RavnoryTokens.fontDisplay,
+                    color: AuroraColors.textPrimary,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  onPhone
+                      ? 'Add an ebook from your device to begin.'
+                      : 'Drop ebook files here, or choose them below.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      color: AuroraColors.textSecondary, fontSize: 15),
+                ),
+                const SizedBox(height: 24),
+                AuroraButton(
+                  label: 'Import Books',
+                  icon: Icons.add_rounded,
+                  onPressed: _importBooks,
+                ),
+              ],
             ),
-            const SizedBox(height: 28),
-            Text(
-              'Your library is empty',
-              style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
-                color: AuroraColors.textPrimary,
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              kIsWeb
-                  ? 'Drag & drop ebook files here\nor tap the button below'
-                  : 'Tap the button below to add books',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AuroraColors.textSecondary,
-                fontSize: 15,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 36),
-            AuroraButton(
-              label: 'Import Books',
-              icon: Icons.add_rounded,
-              onPressed: _importBooks,
-            ),
-          ],
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   PopupMenuItem<_SortOption> _buildSortItem(
