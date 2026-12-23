@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:xml/xml.dart' as xml;
 import '../logging/error_logger.dart';
+import 'epub_chapters.dart';
 import 'text_processor.dart';
 import 'mobi_parser.dart';
 
@@ -177,7 +178,8 @@ class BookParserService {
   /// Moves Project Gutenberg's opening notice to the end, so a book opens on
   /// its text. Where the story shares the notice's page, the page is split at
   /// the line that marks where the book starts.
-  static List<ParsedChapter> noticeLast(List<ParsedChapter> chapters) {
+  static List<ParsedChapter> noticeLast(
+      List<ParsedChapter> chapters, [String bookTitle = '']) {
     if (chapters.length < 2) return chapters;
     final first = chapters.first.content;
     final marker = first.indexOf('*** START OF TH');
@@ -190,11 +192,27 @@ class BookParserService {
       notice = first;
       rest = '';
     }
-    final moved = [
+    final body = [
       if (rest.isNotEmpty) ('Beginning', rest),
       for (final c in chapters.skip(1)) (c.title, c.content),
-      ('About this eBook', notice),
     ];
+
+    // Title pages and contents lists go with the notice, out of the way.
+    String plain(String text) => text.toLowerCase().replaceAll(
+        RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+    bool frontMatter((String, String) c) {
+      final name = plain(c.$1);
+      return name == 'contents' ||
+          (bookTitle.isNotEmpty && name == plain(bookTitle)) ||
+          (c.$2.length < 600 && !name.contains('chapter'));
+    }
+
+    while (body.length > 1 && frontMatter(body.first)) {
+      final c = body.removeAt(0);
+      notice = '$notice\n\n${c.$1}\n\n${c.$2}';
+    }
+
+    final moved = [...body, ('About this eBook', notice)];
     return [
       for (var i = 0; i < moved.length; i++)
         ParsedChapter(title: moved[i].$1, content: moved[i].$2, index: i),
@@ -274,26 +292,39 @@ class BookParserService {
     final chapters = <ParsedChapter>[];
     final htmlContentMap = epubBook.Content?.Html;
     if (htmlContentMap != null) {
-      var index = 0;
-      for (final file in _inReadingOrder(epubBook, htmlContentMap)) {
-        final htmlContent = file.Content ?? '';
-        final document = html_parser.parse(htmlContent);
+      final names = {
+        for (final entry in htmlContentMap.entries) entry.value: entry.key,
+      };
+      final files = _inReadingOrder(epubBook, htmlContentMap);
+      final byContents = splitByContents([
+        for (final f in files) (file: names[f]!, html: f.Content ?? ''),
+      ], contentsOf(epubBook));
+      for (final c in byContents ?? const []) {
+        chapters.add(ParsedChapter(
+            title: c.title, content: c.content, index: chapters.length));
+      }
+      // Without a usable contents list, each file is a chapter.
+      if (byContents == null) {
+        for (final file in files) {
+          final htmlContent = file.Content ?? '';
+          final document = html_parser.parse(htmlContent);
 
-        final heading = document.querySelector('h1, h2, h3, h4');
-        final chapterTitle = heading?.text.trim() ?? 'Chapter ${index + 1}';
+          final heading = document.querySelector('h1, h2, h3, h4');
+          final chapterTitle =
+              heading?.text.trim() ?? 'Chapter ${chapters.length + 1}';
 
-        final content = TextProcessor.extractFromHtml(
-          htmlContent,
-          skipFirstHeading: heading != null,
-        );
+          final content = TextProcessor.extractFromHtml(
+            htmlContent,
+            skipFirstHeading: heading != null,
+          );
 
-        if (content.isNotEmpty) {
-          chapters.add(ParsedChapter(
-            title: chapterTitle,
-            content: content,
-            index: index,
-          ));
-          index++;
+          if (content.isNotEmpty) {
+            chapters.add(ParsedChapter(
+              title: chapterTitle,
+              content: content,
+              index: chapters.length,
+            ));
+          }
         }
       }
     }
@@ -306,7 +337,7 @@ class BookParserService {
       ));
     }
 
-    final ordered = noticeLast(chapters);
+    final ordered = noticeLast(chapters, title);
 
     return ParsedBookResult(
       metadata: ParsedBookMetadata(
