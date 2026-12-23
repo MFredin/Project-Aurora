@@ -45,6 +45,12 @@ abstract class AuthService {
   Future<void> signOut();
   Future<void> updateDisplayName(String name);
   Future<void> deleteAccount();
+
+  /// Whether the signed-in account is confirmed with a password.
+  bool get usesPassword;
+
+  /// Confirms it is really them, as required before deleting the account.
+  Future<void> reauthenticate({String? password});
 }
 
 class AuthException implements Exception {

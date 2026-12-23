@@ -28,4 +28,27 @@ class LocalLibrary {
     if (!Hive.isBoxOpen(name)) await Hive.openBox(name);
     _name = name;
   }
+
+  /// Removes the open library from this device, keeping device settings.
+  static Future<void> erase() async {
+    final device = Hive.box(deviceBox);
+    if (_name != deviceBox) {
+      final own = Hive.box(_name);
+      _name = deviceBox;
+      await own.deleteFromDisk();
+      return;
+    }
+    await device.deleteAll([
+      for (final key in device.keys.cast<String>())
+        if (!_deviceKey(key)) key,
+    ]);
+    // The next account to sign in starts here.
+    await device.delete(_ownerKey);
+  }
+
+  static bool _deviceKey(String key) =>
+      key.startsWith('auth_') ||
+      key == _ownerKey ||
+      key == 'error_log' ||
+      key == 'onboarding_seen';
 }

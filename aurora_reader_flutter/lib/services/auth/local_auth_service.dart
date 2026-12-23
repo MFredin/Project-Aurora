@@ -181,6 +181,16 @@ class LocalAuthService implements AuthService {
   }
 
   @override
+  bool get usesPassword => true;
+
+  @override
+  Future<void> reauthenticate({String? password}) async {
+    final user = _currentUser;
+    if (user == null) throw const AuthException('Not signed in.');
+    await signIn(user.email, password ?? '');
+  }
+
+  @override
   Future<void> deleteAccount() async {
     if (_currentUser == null) {
       throw const AuthException('Not signed in.');

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/data/library_store.dart';
 import '../core/data/local_library.dart';
+import '../services/account/delete_account.dart';
 import '../services/auth/firebase_auth_service.dart';
 import '../services/logging/error_logger.dart';
 import '../services/sync/cloud_store.dart';
@@ -164,5 +165,27 @@ class SyncController extends Notifier<SyncStatus> {
         }
       }
     }
+  }
+
+  /// Deletes the signed-in account, its cloud data and this device's copy.
+  Future<void> deleteAccount(String? password) {
+    // Read now: signing out rebuilds this provider part of the way through.
+    final version = ref.read(libraryVersionProvider.notifier);
+    final cloud = _cloud;
+    return deleteAccountAndData(
+      auth: ref.read(authServiceProvider),
+      cloud: cloud,
+      password: password,
+      stopSync: () async => _stop(),
+      resumeSync: () async {
+        // Compare everything afresh, to put back whatever was removed.
+        await LocalLibrary.box.delete(syncStateKey);
+        ref.invalidateSelf();
+      },
+      eraseLocal: () async {
+        await LocalLibrary.erase();
+        version.bump();
+      },
+    );
   }
 }
