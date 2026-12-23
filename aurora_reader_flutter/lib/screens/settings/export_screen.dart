@@ -29,7 +29,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
     final books = ref.read(bookRepositoryProvider);
     if (books.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('No books to export'),
           backgroundColor: AuroraColors.surfaceElevated,
           behavior: SnackBarBehavior.floating,
@@ -105,10 +105,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: const Text('Export Data',
+          title: Text('Export Data',
               style: TextStyle(color: AuroraColors.textPrimary)),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded,
+            icon: Icon(Icons.arrow_back_rounded,
                 color: AuroraColors.textPrimary),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
@@ -123,12 +123,12 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                 AuroraCard(
                   child: Column(
                     children: [
-                      const Icon(Icons.library_books_rounded,
+                      Icon(Icons.library_books_rounded,
                           color: AuroraColors.auroraTeal, size: 32),
                       const SizedBox(height: 12),
                       Text(
                         '${books.length} books in library',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -149,7 +149,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                       const SizedBox(height: 8),
                       Text(
                         '$booksWithData books with exportable data',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textTertiary,
                           fontSize: 12,
                         ),
@@ -160,7 +160,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                 const SizedBox(height: 24),
 
                 // Format selection
-                const Text(
+                Text(
                   'EXPORT FORMAT',
                   style: TextStyle(
                     color: AuroraColors.textTertiary,
@@ -218,7 +218,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                                   ),
                                   Text(
                                     f['desc'] as String,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AuroraColors.textTertiary,
                                       fontSize: 12,
                                     ),
@@ -265,7 +265,7 @@ class _ExportStat extends StatelessWidget {
       children: [
         Text(
           '$count',
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -273,9 +273,9 @@ class _ExportStat extends StatelessWidget {
         ),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textTertiary,
-            fontSize: 11,
+            fontSize: 13,
           ),
         ),
       ],

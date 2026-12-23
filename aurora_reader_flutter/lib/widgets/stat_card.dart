@@ -7,18 +7,19 @@ class StatCard extends StatelessWidget {
   final IconData icon;
   final String value;
   final String label;
-  final Color color;
+  final Color? color;
 
-  const StatCard({
+  StatCard({
     super.key,
     required this.icon,
     required this.value,
     required this.label,
-    this.color = AuroraColors.auroraTeal,
+    this.color,
   });
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AuroraColors.auroraTeal;
     return AuroraCard(
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -36,7 +37,7 @@ class StatCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -46,7 +47,7 @@ class StatCard extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textTertiary,
               fontSize: 12,
             ),

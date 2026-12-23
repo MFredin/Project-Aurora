@@ -34,7 +34,7 @@ class DarkModeNotifier extends Notifier<bool> {
 
   @override
   bool build() {
-    return _box.get(_key, defaultValue: true) as bool;
+    return _box.get(_key, defaultValue: false) as bool;
   }
 
   void toggle() {

@@ -35,10 +35,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
   // Derived reader colors from app dark mode
   _ReadingTheme get _theme {
-    final isDark = ref.watch(darkModeProvider);
-    return isDark
-        ? const _ReadingTheme(Color(0xFF0D1210), Color(0xFFD4D0C8), Color(0xFF141A16))
-        : const _ReadingTheme(Color(0xFFF5F2EB), Color(0xFF2A2A2A), Color(0xFFEDE9E0));
+    ref.watch(darkModeProvider);
+    return _ReadingTheme(AuroraColors.deepSpace, AuroraColors.textPrimary,
+        AuroraColors.surface);
   }
 
   // Reading time tracking
@@ -54,17 +53,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
   // Selection / highlight state
   String? _selectedText;
-  Color _highlightColor = AuroraColors.auroraTeal;
+  Color _highlightColor = RavnoryTokens.highlightOchre;
   int _selectionStart = 0;
   int _selectionChapter = 0;
 
+  // Inks offered when highlighting. Older stored names map to these.
   static const _highlightColors = <String, Color>{
-    'auroraTeal': AuroraColors.auroraTeal,
-    'auroraGreen': AuroraColors.auroraGreen,
-    'auroraPurple': AuroraColors.auroraPurple,
-    'auroraPink': AuroraColors.auroraPink,
-    'auroraWarm': AuroraColors.auroraWarm,
+    'ochre': RavnoryTokens.highlightOchre,
+    'moss': RavnoryTokens.highlightMoss,
+    'woad': RavnoryTokens.highlightWoad,
+    'plum': RavnoryTokens.highlightPlum,
+    'madder': RavnoryTokens.highlightMadder,
   };
+
 
   @override
   void initState() {
@@ -267,13 +268,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
                 color: AuroraColors.textTertiary,
                 size: 64,
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Book not found',
                 style: TextStyle(
                   color: AuroraColors.textPrimary,
@@ -282,7 +283,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'The requested book could not be loaded.',
                 style: TextStyle(
                   color: AuroraColors.textTertiary,
@@ -438,7 +439,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           color: textColor,
           fontSize: _fontSize,
           height: 1.75,
-          fontFamily: 'Georgia',
+          fontFamily: RavnoryTokens.fontReading,
         ),
         children: spans,
       ),
@@ -469,7 +470,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         start = text.indexOf(quote);
       }
       if (start < 0 || quote.isEmpty) continue;
-      final color = _highlightColors[h.colorName] ?? AuroraColors.auroraTeal;
+      final color = RavnoryTokens.highlights[h.colorName] ??
+          RavnoryTokens.highlightOchre;
       ranges.add((start, start + quote.length, color));
     }
 
@@ -538,10 +540,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.picture_as_pdf_rounded,
+              Icon(Icons.picture_as_pdf_rounded,
                   color: AuroraColors.textTertiary, size: 64),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'PDF data not available',
                 style: TextStyle(
                   color: AuroraColors.textPrimary,
@@ -550,7 +552,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Try re-importing this PDF file.',
                 style: TextStyle(
                   color: AuroraColors.textTertiary,
@@ -607,7 +609,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           color: AuroraColors.cosmos.withOpacity(0.95),
           border: Border(
             bottom: BorderSide(
-              color: const Color(0xFF252E27).withOpacity(0.6),
+              color: AuroraColors.border.withOpacity(0.6),
               width: 0.5,
             ),
           ),
@@ -616,7 +618,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         child: Row(
           children: [
             IconButton(
-              icon: const Icon(Icons.arrow_back_rounded,
+              icon: Icon(Icons.arrow_back_rounded,
                   color: AuroraColors.textPrimary, size: 22),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
@@ -626,7 +628,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 book.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -639,11 +641,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 color: AuroraColors.auroraTeal.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: const Text(
+              child: Text(
                 'PDF',
                 style: TextStyle(
                   color: AuroraColors.auroraTeal,
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -666,7 +668,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         alignment: Alignment.centerLeft,
         widthFactor: totalProgress.clamp(0.0, 1.0),
         child: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: AuroraColors.accentGradient,
           ),
         ),
@@ -681,7 +683,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       right: 0,
       child: Container(
         decoration: BoxDecoration(
-          color: _theme.chrome.withOpacity(0.95),
+          color: _theme.chrome,
           border: Border(
             bottom: BorderSide(
               color: _theme.fg.withOpacity(0.1),
@@ -726,7 +728,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.bookmark_border_rounded,
+              icon: Icon(Icons.bookmark_border_rounded,
                   color: AuroraColors.auroraTeal, size: 22),
               onPressed: () {
                 final content = book.chapters[_currentChapter].content;
@@ -766,7 +768,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       right: 0,
       child: Container(
         decoration: BoxDecoration(
-          color: _theme.chrome.withOpacity(0.95),
+          color: _theme.chrome,
           border: Border(
             top: BorderSide(
               color: _theme.fg.withOpacity(0.1),
@@ -830,15 +832,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                   // Font size
                   Row(
                     children: [
-                      const Icon(Icons.text_fields_rounded,
+                      Icon(Icons.text_fields_rounded,
                           color: AuroraColors.auroraTeal, size: 20),
                       const SizedBox(width: 12),
-                      const Text('Font Size',
+                      Text('Font Size',
                           style: TextStyle(color: AuroraColors.textPrimary)),
                       const Spacer(),
                       Text(
                         '${_fontSize.toInt()}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.auroraTeal,
                           fontWeight: FontWeight.w600,
                         ),
@@ -857,15 +859,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                   // Brightness
                   Row(
                     children: [
-                      const Icon(Icons.brightness_6_rounded,
+                      Icon(Icons.brightness_6_rounded,
                           color: AuroraColors.auroraTeal, size: 20),
                       const SizedBox(width: 12),
-                      const Text('Brightness',
+                      Text('Brightness',
                           style: TextStyle(color: AuroraColors.textPrimary)),
                       const Spacer(),
                       Text(
                         '${(_brightness * 100).toInt()}%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.auroraTeal,
                           fontWeight: FontWeight.w600,
                         ),
@@ -884,10 +886,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                   // Continuous scrolling
                   Row(
                     children: [
-                      const Icon(Icons.swap_vert_rounded,
+                      Icon(Icons.swap_vert_rounded,
                           color: AuroraColors.auroraTeal, size: 20),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text('Continuous Scroll',
                             style: TextStyle(color: AuroraColors.textPrimary)),
                       ),
@@ -899,7 +901,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                             if (mounted) _restorePosition();
                           });
                         },
-                        activeColor: AuroraColors.auroraTeal,
                       ),
                     ],
                   ),
@@ -935,7 +936,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     color: color,
                     shape: BoxShape.circle,
                     border: isSelected
-                        ? Border.all(color: Colors.white, width: 2)
+                        ? Border.all(color: AuroraColors.textPrimary, width: 2)
                         : null,
                   ),
                 ),
@@ -945,12 +946,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             Container(
               width: 1,
               height: 28,
-              color: const Color(0xFF252E27),
+              color: AuroraColors.border,
             ),
             const SizedBox(width: 8),
             // Highlight action
             IconButton(
-              icon: const Icon(Icons.highlight_rounded,
+              icon: Icon(Icons.highlight_rounded,
                   color: AuroraColors.auroraTeal),
               onPressed: () {
                 if (_selectedText != null) {
@@ -975,7 +976,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             ),
             // Note action
             IconButton(
-              icon: const Icon(Icons.note_add_rounded,
+              icon: Icon(Icons.note_add_rounded,
                   color: AuroraColors.auroraBlue),
               onPressed: () {
                 // Add note to highlight
@@ -985,7 +986,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             ),
             // Copy action
             IconButton(
-              icon: const Icon(Icons.copy_rounded,
+              icon: Icon(Icons.copy_rounded,
                   color: AuroraColors.textSecondary),
               onPressed: () {
                 if (_selectedText != null) {
@@ -1034,7 +1035,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Chapters',
                 style: TextStyle(
                   color: AuroraColors.textPrimary,
@@ -1093,19 +1094,20 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 class _ToolbarButton extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color color;
+  final Color? color;
   final VoidCallback? onTap;
 
-  const _ToolbarButton({
+  _ToolbarButton({
     required this.icon,
     required this.label,
-    this.color = AuroraColors.textPrimary,
+    this.color,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
+    final color = this.color ?? AuroraColors.textPrimary;
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -1119,7 +1121,7 @@ class _ToolbarButton extends StatelessWidget {
             label,
             style: TextStyle(
               color: enabled ? color.withOpacity(0.7) : color.withOpacity(0.3),
-              fontSize: 11,
+              fontSize: 13,
             ),
           ),
         ],

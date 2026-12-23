@@ -69,12 +69,12 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               child: CustomScrollView(
                 slivers: [
               // Header
-              const SliverToBoxAdapter(
+              SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
                   child: Text(
-                    'Activity',
-                    style: TextStyle(
+                    'Journey',
+                    style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                       color: AuroraColors.textPrimary,
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
@@ -165,7 +165,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: ShaderMask(
-                      shaderCallback: (bounds) => const LinearGradient(
+                      shaderCallback: (bounds) => LinearGradient(
                         colors: [
                           AuroraColors.auroraTeal,
                           AuroraColors.manuscriptGold,
@@ -185,24 +185,24 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                       children: [
                         Text(
                           '$year in Review',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 2),
-                        const Text(
+                        Text(
                           'Your reading wrapped',
                           style: TextStyle(
                             color: AuroraColors.textTertiary,
-                            fontSize: 11,
+                            fontSize: 13,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     color: AuroraColors.textTertiary,
                     size: 20,
@@ -232,14 +232,14 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.highlight_rounded,
                       size: 22,
                       color: AuroraColors.manuscriptGold,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -256,13 +256,13 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                           'Revisit highlights',
                           style: TextStyle(
                             color: AuroraColors.textTertiary,
-                            fontSize: 11,
+                            fontSize: 13,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     color: AuroraColors.textTertiary,
                     size: 20,
@@ -321,7 +321,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                     children: [
                       Text(
                         '$streak',
-                        style: const TextStyle(
+                        style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                           color: AuroraColors.textPrimary,
                           fontSize: 36,
                           fontWeight: FontWeight.bold,
@@ -330,7 +330,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                       const SizedBox(width: 6),
                       Text(
                         streak == 1 ? 'day' : 'days',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textSecondary,
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
@@ -343,7 +343,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                     streak > 0
                         ? 'Current reading streak'
                         : 'Start reading to build your streak!',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.textTertiary,
                       fontSize: 13,
                     ),
@@ -360,7 +360,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 ),
                 child: Text(
                   streak >= 30 ? 'On fire!' : 'Nice!',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.auroraWarm,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -394,7 +394,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             // Title row
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.emoji_events_rounded,
                   color: AuroraColors.manuscriptGold,
                   size: 20,
@@ -402,7 +402,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 const SizedBox(width: 8),
                 Text(
                   '$currentYear Reading Goal',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -421,11 +421,11 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                       color: AuroraColors.surface,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: const Color(0xFF252E27),
+                        color: AuroraColors.border,
                         width: 0.5,
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Edit',
                       style: TextStyle(
                         color: AuroraColors.textSecondary,
@@ -446,7 +446,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               children: [
                 Text(
                   '${goal.booksRead}',
-                  style: const TextStyle(
+                  style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                     color: AuroraColors.textPrimary,
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
@@ -455,7 +455,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 const SizedBox(width: 4),
                 Text(
                   '/ ${goal.targetBooks} books',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textSecondary,
                     fontSize: 16,
                   ),
@@ -508,7 +508,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 const Spacer(),
                 Text(
                   '${(progressValue * 100).toInt()}%',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
                     fontSize: 12,
                   ),
@@ -527,7 +527,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
       child: AuroraCard(
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.flag_rounded,
               color: AuroraColors.manuscriptGold,
               size: 32,
@@ -535,14 +535,14 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             const SizedBox(height: 8),
             Text(
               'Set a $currentYear Reading Goal',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Track your annual reading progress',
               style: TextStyle(
                 color: AuroraColors.textTertiary,
@@ -574,11 +574,11 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           backgroundColor: AuroraColors.surfaceElevated,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: Color(0xFF252E27), width: 0.5),
+            side: BorderSide(color: AuroraColors.border, width: 0.5),
           ),
           title: Text(
             existingGoal != null ? 'Edit Reading Goal' : 'Set Reading Goal',
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -590,7 +590,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             children: [
               Text(
                 'How many books do you want to read in $year?',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.textSecondary,
                   fontSize: 14,
                 ),
@@ -601,20 +601,20 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 autofocus: true,
-                style: const TextStyle(
+                style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                   color: AuroraColors.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
                 decoration: InputDecoration(
                   hintText: '24',
-                  hintStyle: TextStyle(
+                  hintStyle: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                     color: AuroraColors.textTertiary.withOpacity(0.5),
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
                   suffixText: 'books',
-                  suffixStyle: const TextStyle(
+                  suffixStyle: TextStyle(
                     color: AuroraColors.textSecondary,
                     fontSize: 14,
                   ),
@@ -622,15 +622,15 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   fillColor: AuroraColors.surface,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF252E27)),
+                    borderSide: BorderSide(color: AuroraColors.border),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF252E27)),
+                    borderSide: BorderSide(color: AuroraColors.border),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AuroraColors.auroraTeal),
+                    borderSide: BorderSide(color: AuroraColors.auroraTeal),
                   ),
                 ),
               ),
@@ -639,7 +639,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text(
+              child: Text(
                 'Cancel',
                 style: TextStyle(color: AuroraColors.textSecondary),
               ),
@@ -659,7 +659,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   Navigator.of(dialogContext).pop();
                 }
               },
-              child: const Text(
+              child: Text(
                 'Save',
                 style: TextStyle(
                   color: AuroraColors.auroraTeal,
@@ -730,7 +730,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             const SizedBox(height: 8),
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -739,9 +739,9 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textTertiary,
-                fontSize: 11,
+                fontSize: 13,
               ),
             ),
           ],
@@ -770,13 +770,13 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   const SizedBox(height: 8),
                   Text(
                     '$currentStreak',
-                    style: const TextStyle(
+                    style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                       color: AuroraColors.textPrimary,
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const Text(
+                  Text(
                     'Day Streak',
                     style: TextStyle(
                       color: AuroraColors.textSecondary,
@@ -786,9 +786,9 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'Longest: $longestStreak days',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.textTertiary,
-                      fontSize: 11,
+                      fontSize: 13,
                     ),
                   ),
                 ],
@@ -810,7 +810,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                           color: AuroraColors.auroraGreen.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.menu_book_rounded,
+                        child: Icon(Icons.menu_book_rounded,
                             color: AuroraColors.auroraGreen, size: 20),
                       ),
                       const SizedBox(width: 12),
@@ -819,17 +819,17 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                         children: [
                           Text(
                             '${ref.watch(bookRepositoryProvider).where((b) => b.readingStatus == ReadingStatus.read && b.finishDate != null && b.finishDate!.year == DateTime.now().year).length}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textPrimary,
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const Text(
+                          Text(
                             'Books this year',
                             style: TextStyle(
                               color: AuroraColors.textTertiary,
-                              fontSize: 11,
+                              fontSize: 13,
                             ),
                           ),
                         ],
@@ -849,7 +849,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                           color: AuroraColors.auroraTeal.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.timer_rounded,
+                        child: Icon(Icons.timer_rounded,
                             color: AuroraColors.auroraTeal, size: 20),
                       ),
                       const SizedBox(width: 12),
@@ -858,17 +858,17 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                         children: [
                           Text(
                             '$todayMinutes min',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textPrimary,
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const Text(
+                          Text(
                             'Read today',
                             style: TextStyle(
                               color: AuroraColors.textTertiary,
-                              fontSize: 11,
+                              fontSize: 13,
                             ),
                           ),
                         ],
@@ -905,7 +905,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 child: Center(
                   child: Text(
                     '${todayMinutes}m',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -919,7 +919,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     "Today's Reading",
                     style: TextStyle(
                       color: AuroraColors.textPrimary,
@@ -930,7 +930,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '$todayMinutes of $goalMinutes min',
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: AuroraColors.textSecondary, fontSize: 14),
                   ),
                   const SizedBox(height: 4),
@@ -966,7 +966,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           children: [
             Row(
               children: [
-                const Text(
+                Text(
                   'Reading Time',
                   style: TextStyle(
                     color: AuroraColors.textPrimary,
@@ -1015,7 +1015,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             getTooltipItem: (group, groupIndex, rod, rodIndex) {
               return BarTooltipItem(
                 '${rod.toY.toInt()} min',
-                const TextStyle(
+                TextStyle(
                   color: AuroraColors.auroraTeal,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -1038,8 +1038,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     _weekDayLabels[index],
-                    style: const TextStyle(
-                        color: AuroraColors.textTertiary, fontSize: 11),
+                    style: TextStyle(
+                        color: AuroraColors.textTertiary, fontSize: 13),
                   ),
                 );
               },
@@ -1063,7 +1063,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 width: 20,
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(6)),
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   colors: [AuroraColors.auroraTeal, AuroraColors.auroraGreen],
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
@@ -1099,8 +1099,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     _monthLabels[i],
-                    style: const TextStyle(
-                        color: AuroraColors.textTertiary, fontSize: 11),
+                    style: TextStyle(
+                        color: AuroraColors.textTertiary, fontSize: 13),
                   ),
                 );
               },
@@ -1164,7 +1164,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Reading Calendar',
               style: TextStyle(
                 color: AuroraColors.textPrimary,
@@ -1173,7 +1173,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Last 4 weeks',
               style: TextStyle(
                 color: AuroraColors.textTertiary,
@@ -1208,7 +1208,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                                   color: intensity > 0.5
                                       ? Colors.white
                                       : AuroraColors.textTertiary,
-                                  fontSize: 9,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -1224,9 +1224,9 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('Less ',
+                Text('Less ',
                     style: TextStyle(
-                        color: AuroraColors.textTertiary, fontSize: 10)),
+                        color: AuroraColors.textTertiary, fontSize: 12)),
                 ...List.generate(5, (i) {
                   return Container(
                     width: 14,
@@ -1241,9 +1241,9 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                     ),
                   );
                 }),
-                const Text(' More',
+                Text(' More',
                     style: TextStyle(
-                        color: AuroraColors.textTertiary, fontSize: 10)),
+                        color: AuroraColors.textTertiary, fontSize: 12)),
               ],
             ),
           ],
@@ -1260,7 +1260,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 8),
             child: Text(
               'Recent Sessions',
@@ -1278,16 +1278,16 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      const Icon(Icons.menu_book_outlined,
+                      Icon(Icons.menu_book_outlined,
                           color: AuroraColors.textTertiary, size: 32),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'No reading sessions yet',
                         style: TextStyle(
                             color: AuroraColors.textSecondary, fontSize: 14),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Open a book and start reading to track your sessions here.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -1327,7 +1327,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                             Text(
                               session.bookTitle,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AuroraColors.textPrimary,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
@@ -1335,7 +1335,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                             ),
                             Text(
                               dateLabel,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   color: AuroraColors.textTertiary,
                                   fontSize: 12),
                             ),
@@ -1347,7 +1347,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                         children: [
                           Text(
                             '$durationMinutes min',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.auroraTeal,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
@@ -1355,7 +1355,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                           ),
                           Text(
                             '${session.pagesRead} pages',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: AuroraColors.textTertiary, fontSize: 12),
                           ),
                         ],
@@ -1386,7 +1386,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     AchievementType.consistent: Icons.calendar_month_rounded,
   };
 
-  static const _achievementColors = <AchievementType, Color>{
+  static Map<AchievementType, Color> get _achievementColors => {
     AchievementType.firstBook: AuroraColors.auroraGreen,
     AchievementType.bookworm10: AuroraColors.auroraGreen,
     AchievementType.bibliophile25: AuroraColors.auroraTeal,
@@ -1415,7 +1415,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
-                const Text(
+                Text(
                   'Achievements',
                   style: TextStyle(
                     color: AuroraColors.textPrimary,
@@ -1426,7 +1426,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 const SizedBox(width: 8),
                 Text(
                   '${unlocked.length}/${AchievementType.values.length}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
                     fontSize: 13,
                   ),
@@ -1488,9 +1488,9 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textTertiary,
-                          fontSize: 10,
+                          fontSize: 12,
                         ),
                       ),
                     ],

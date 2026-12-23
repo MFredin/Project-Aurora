@@ -14,8 +14,8 @@ class AdaptiveShell extends StatelessWidget {
   // production-ready.
   static const _destinations = [
     (icon: Icons.library_books_outlined, activeIcon: Icons.library_books, label: 'Library', path: '/library'),
-    (icon: Icons.hub_outlined, activeIcon: Icons.hub, label: 'Knowledge', path: '/knowledge'),
-    (icon: Icons.insights_outlined, activeIcon: Icons.insights, label: 'Activity', path: '/activity'),
+    (icon: Icons.format_quote_outlined, activeIcon: Icons.format_quote, label: 'Memory', path: '/knowledge'),
+    (icon: Icons.insights_outlined, activeIcon: Icons.insights, label: 'Journey', path: '/activity'),
     (icon: Icons.cloud_outlined, activeIcon: Icons.cloud, label: 'Import', path: '/cloud'),
     (icon: Icons.settings_outlined, activeIcon: Icons.settings, label: 'Settings', path: '/settings'),
   ];
@@ -51,7 +51,7 @@ class AdaptiveShell extends StatelessWidget {
           color: AuroraColors.cosmos.withOpacity(0.95),
           border: Border(
             top: BorderSide(
-              color: const Color(0xFF252E27).withOpacity(0.6),
+              color: AuroraColors.border.withOpacity(0.6),
               width: 0.5,
             ),
           ),
@@ -91,7 +91,7 @@ class AdaptiveShell extends StatelessWidget {
               color: AuroraColors.cosmos.withOpacity(0.95),
               border: Border(
                 right: BorderSide(
-                  color: const Color(0xFF252E27).withOpacity(0.6),
+                  color: AuroraColors.border.withOpacity(0.6),
                   width: 0.5,
                 ),
               ),
@@ -100,17 +100,19 @@ class AdaptiveShell extends StatelessWidget {
               selectedIndex: selectedIndex,
               extended: extended,
               backgroundColor: Colors.transparent,
-              selectedIconTheme: const IconThemeData(
+              selectedIconTheme: IconThemeData(
                 color: AuroraColors.auroraTeal,
               ),
-              selectedLabelTextStyle: const TextStyle(
+              selectedLabelTextStyle: TextStyle(
+                fontFamily: RavnoryTokens.fontInterface,
                 color: AuroraColors.auroraTeal,
                 fontWeight: FontWeight.w600,
               ),
-              unselectedIconTheme: const IconThemeData(
+              unselectedIconTheme: IconThemeData(
                 color: AuroraColors.textSecondary,
               ),
-              unselectedLabelTextStyle: const TextStyle(
+              unselectedLabelTextStyle: TextStyle(
+                fontFamily: RavnoryTokens.fontInterface,
                 color: AuroraColors.textSecondary,
               ),
               indicatorColor: AuroraColors.auroraTeal.withOpacity(0.1),
@@ -195,7 +197,7 @@ class _NavItemState extends State<_NavItem> {
                   color: widget.isActive
                       ? AuroraColors.auroraTeal
                       : AuroraColors.textSecondary,
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: widget.isActive ? FontWeight.w600 : FontWeight.normal,
                 ),
               ),

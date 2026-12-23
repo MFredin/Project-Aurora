@@ -27,14 +27,14 @@ class ReadingWrapScreen extends ConsumerWidget {
         children: [
           // Background gradient
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0xFF111815),
                   AuroraColors.deepSpace,
-                  Color(0xFF0A0E0C),
+                  AuroraColors.deepSpace,
+                  AuroraColors.deepSpace,
                 ],
               ),
             ),
@@ -49,13 +49,13 @@ class ReadingWrapScreen extends ConsumerWidget {
                   child: Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.close_rounded,
+                        icon: Icon(Icons.close_rounded,
                             color: AuroraColors.textSecondary),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                       const Spacer(),
                       Text(
-                        'Edda',
+                        'Ravnory',
                         style: TextStyle(
                           color: AuroraColors.manuscriptGold.withOpacity(0.7),
                           fontSize: 18,
@@ -65,7 +65,7 @@ class ReadingWrapScreen extends ConsumerWidget {
                       ),
                       const Spacer(),
                       IconButton(
-                        icon: const Icon(Icons.share_rounded,
+                        icon: Icon(Icons.share_rounded,
                             color: AuroraColors.textSecondary),
                         onPressed: () => _showShareSummary(context, stats),
                       ),
@@ -85,8 +85,8 @@ class ReadingWrapScreen extends ConsumerWidget {
 
                       // Books finished
                       _buildStatCard(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF1A3A2E), Color(0xFF0D1210)],
+                        gradient: LinearGradient(
+                          colors: [AuroraColors.surface, AuroraColors.deepSpace],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -102,8 +102,8 @@ class ReadingWrapScreen extends ConsumerWidget {
 
                       // Total reading time
                       _buildStatCard(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF2A1E14), Color(0xFF0D1210)],
+                        gradient: LinearGradient(
+                          colors: [AuroraColors.surface, AuroraColors.deepSpace],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -121,8 +121,8 @@ class ReadingWrapScreen extends ConsumerWidget {
 
                       // Longest streak
                       _buildStatCard(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF2A1410), Color(0xFF0D1210)],
+                        gradient: LinearGradient(
+                          colors: [AuroraColors.surface, AuroraColors.deepSpace],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -137,8 +137,8 @@ class ReadingWrapScreen extends ConsumerWidget {
                       // Fastest book
                       if (stats.fastestBook != null)
                         _buildBookStatCard(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF1A2A34), Color(0xFF0D1210)],
+                          gradient: LinearGradient(
+                            colors: [AuroraColors.surface, AuroraColors.deepSpace],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -154,8 +154,8 @@ class ReadingWrapScreen extends ConsumerWidget {
                       // Most highlighted
                       if (stats.mostHighlightedBook != null)
                         _buildBookStatCard(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF2A2418), Color(0xFF0D1210)],
+                          gradient: LinearGradient(
+                            colors: [AuroraColors.surface, AuroraColors.deepSpace],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -172,8 +172,8 @@ class ReadingWrapScreen extends ConsumerWidget {
                       // Average rating
                       if (stats.averageRating > 0)
                         _buildStatCard(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF24201A), Color(0xFF0D1210)],
+                          gradient: LinearGradient(
+                            colors: [AuroraColors.surface, AuroraColors.deepSpace],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -214,15 +214,7 @@ class ReadingWrapScreen extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFF1A2A20),
-            Color(0xFF14201A),
-            AuroraColors.deepSpace,
-          ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
+        gradient: LinearGradient(colors: [AuroraColors.surface, AuroraColors.surface]),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: AuroraColors.auroraGreen.withOpacity(0.2),
@@ -242,7 +234,7 @@ class ReadingWrapScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           ShaderMask(
-            shaderCallback: (bounds) => const LinearGradient(
+            shaderCallback: (bounds) => LinearGradient(
               colors: [
                 AuroraColors.auroraTeal,
                 AuroraColors.manuscriptGold,
@@ -251,7 +243,7 @@ class ReadingWrapScreen extends ConsumerWidget {
             ).createShader(bounds),
             child: const Text(
               'Year in Review',
-              style: TextStyle(
+              style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                 color: Colors.white,
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
@@ -260,7 +252,7 @@ class ReadingWrapScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Your reading journey, wrapped',
             style: TextStyle(
               color: AuroraColors.textTertiary,
@@ -306,7 +298,7 @@ class ReadingWrapScreen extends ConsumerWidget {
           const SizedBox(height: 20),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textPrimary,
               fontSize: 48,
               fontWeight: FontWeight.bold,
@@ -325,7 +317,7 @@ class ReadingWrapScreen extends ConsumerWidget {
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textTertiary,
               fontSize: 13,
             ),
@@ -382,7 +374,7 @@ class ReadingWrapScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             bookTitle,
-            style: const TextStyle(
+            style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
               color: AuroraColors.textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -391,7 +383,7 @@ class ReadingWrapScreen extends ConsumerWidget {
           const SizedBox(height: 4),
           Text(
             detail,
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textTertiary,
               fontSize: 14,
             ),
@@ -412,8 +404,8 @@ class ReadingWrapScreen extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1E1A24), Color(0xFF0D1210)],
+        gradient: LinearGradient(
+          colors: [AuroraColors.surface, AuroraColors.deepSpace],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -433,11 +425,11 @@ class ReadingWrapScreen extends ConsumerWidget {
               color: AuroraColors.auroraPurple.withOpacity(0.15),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.mood_rounded,
+            child: Icon(Icons.mood_rounded,
                 color: AuroraColors.auroraPurple, size: 24),
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'Top Moods',
             style: TextStyle(
               color: AuroraColors.auroraPurple,
@@ -447,7 +439,7 @@ class ReadingWrapScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           if (moods.isEmpty)
-            const Text(
+            Text(
               'No mood data yet',
               style: TextStyle(
                 color: AuroraColors.textTertiary,
@@ -484,7 +476,7 @@ class ReadingWrapScreen extends ConsumerWidget {
               }).toList(),
             ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'your most-read vibes',
             style: TextStyle(
               color: AuroraColors.textTertiary,
@@ -613,14 +605,7 @@ class ReadingWrapScreen extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF1A2A20),
-                      Color(0xFF14201A),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  gradient: LinearGradient(colors: [AuroraColors.surface, AuroraColors.surface]),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: AuroraColors.auroraGreen.withOpacity(0.2),
@@ -630,7 +615,7 @@ class ReadingWrapScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     Text(
-                      'Edda  |  $year',
+                      'Ravnory  |  $year',
                       style: TextStyle(
                         color:
                             AuroraColors.manuscriptGold.withOpacity(0.7),
@@ -655,7 +640,7 @@ class ReadingWrapScreen extends ConsumerWidget {
                       const SizedBox(height: 12),
                       Text(
                         'Avg Rating: ${stats.averageRating.toStringAsFixed(1)} / 5',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textSecondary,
                           fontSize: 13,
                         ),
@@ -665,7 +650,7 @@ class ReadingWrapScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Screenshot to share with friends!',
                 style: TextStyle(
                   color: AuroraColors.textTertiary,
@@ -685,7 +670,7 @@ class ReadingWrapScreen extends ConsumerWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
             color: AuroraColors.textPrimary,
             fontSize: 28,
             fontWeight: FontWeight.bold,
@@ -694,7 +679,7 @@ class ReadingWrapScreen extends ConsumerWidget {
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textTertiary,
             fontSize: 12,
           ),

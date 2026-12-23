@@ -43,9 +43,9 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
-        title: const Text('Clear Error Log',
+        title: Text('Clear Error Log',
             style: TextStyle(color: AuroraColors.textPrimary)),
-        content: const Text('This will delete all logged errors.',
+        content: Text('This will delete all logged errors.',
             style: TextStyle(color: AuroraColors.textSecondary)),
         actions: [
           TextButton(
@@ -99,7 +99,7 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
                     Icon(Icons.check_circle_outline_rounded,
                         color: AuroraColors.auroraGreen, size: 48),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'No errors recorded',
                       style: TextStyle(
                         color: AuroraColors.textSecondary,
@@ -155,9 +155,9 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
                 ),
                 Text(
                   _formatTime(entry.timestamp),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
-                    fontSize: 11,
+                    fontSize: 13,
                   ),
                 ),
               ],
@@ -165,7 +165,7 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
             const SizedBox(height: 6),
             Text(
               entry.message,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textPrimary,
                 fontSize: 13,
                 height: 1.4,
@@ -181,7 +181,7 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
                   'Tap to view stack trace',
                   style: TextStyle(
                     color: AuroraColors.auroraGreen,
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -211,7 +211,7 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
                   Expanded(
                     child: Text(
                       entry.source,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
@@ -238,9 +238,9 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 child: SelectableText(
                   entry.stackTrace ?? '',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textSecondary,
-                    fontSize: 11,
+                    fontSize: 13,
                     fontFamily: 'monospace',
                     height: 1.5,
                   ),

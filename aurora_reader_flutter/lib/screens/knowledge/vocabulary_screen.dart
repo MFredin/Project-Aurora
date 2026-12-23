@@ -36,10 +36,10 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: const Text('Vocabulary Builder',
+          title: Text('Vocabulary Builder',
               style: TextStyle(color: AuroraColors.textPrimary)),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded,
+            icon: Icon(Icons.arrow_back_rounded,
                 color: AuroraColors.textPrimary),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
@@ -148,7 +148,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
           Icon(Icons.translate_rounded,
               color: AuroraColors.textTertiary.withOpacity(0.4), size: 64),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'No vocabulary words yet',
             style: TextStyle(
               color: AuroraColors.textPrimary,
@@ -157,7 +157,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 40),
             child: Text(
               'Look up words while reading to build your vocabulary list.',
@@ -216,9 +216,9 @@ class _StatChip extends StatelessWidget {
             ),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textTertiary,
-                fontSize: 11,
+                fontSize: 13,
               ),
             ),
           ],
@@ -247,7 +247,7 @@ class _WordCard extends ConsumerWidget {
           color: AuroraColors.auroraWarm.withOpacity(0.2),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Icon(Icons.delete_rounded,
+        child: Icon(Icons.delete_rounded,
             color: AuroraColors.auroraWarm),
       ),
       onDismissed: (_) {
@@ -263,7 +263,7 @@ class _WordCard extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     word.word,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.auroraTeal,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -278,11 +278,11 @@ class _WordCard extends ConsumerWidget {
                       color: AuroraColors.auroraGreen.withOpacity(0.15),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Mastered',
                       style: TextStyle(
                         color: AuroraColors.auroraGreen,
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -297,9 +297,9 @@ class _WordCard extends ConsumerWidget {
                   ),
                   child: Text(
                     word.bookTitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.textTertiary,
-                      fontSize: 11,
+                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -308,7 +308,7 @@ class _WordCard extends ConsumerWidget {
             const SizedBox(height: 6),
             Text(
               word.definition,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textSecondary,
                 fontSize: 14,
                 height: 1.4,
@@ -330,7 +330,7 @@ class _WordCard extends ConsumerWidget {
                 ),
                 child: Text(
                   '"${word.context}"',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
                     fontSize: 12,
                     fontStyle: FontStyle.italic,
@@ -343,9 +343,9 @@ class _WordCard extends ConsumerWidget {
               children: [
                 Text(
                   'Reviewed ${word.reviewCount}x',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
-                    fontSize: 11,
+                    fontSize: 13,
                   ),
                 ),
                 const Spacer(),
@@ -357,7 +357,7 @@ class _WordCard extends ConsumerWidget {
                   },
                   child: Text(
                     word.mastered ? 'Unmark mastered' : 'Mark mastered',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.auroraGreen,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -413,10 +413,10 @@ class _FlashcardViewState extends ConsumerState<_FlashcardView> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_circle_outline_rounded,
+            Icon(Icons.check_circle_outline_rounded,
                 color: AuroraColors.auroraGreen, size: 48),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'All words mastered!',
               style: TextStyle(
                 color: AuroraColors.textPrimary,
@@ -437,7 +437,7 @@ class _FlashcardViewState extends ConsumerState<_FlashcardView> {
           // Progress
           Text(
             '${_currentIndex + 1} / ${_deck.length}',
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textTertiary,
               fontSize: 14,
             ),
@@ -464,7 +464,7 @@ class _FlashcardViewState extends ConsumerState<_FlashcardView> {
           const SizedBox(height: 8),
           Text(
             _showBack ? 'Tap to see word' : 'Tap to reveal definition',
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textTertiary,
               fontSize: 12,
             ),
@@ -480,9 +480,7 @@ class _FlashcardViewState extends ConsumerState<_FlashcardView> {
                   label: 'Review Again',
                   icon: Icons.replay_rounded,
                   compact: true,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF5A4A3A), Color(0xFF4A3A2A)],
-                  ),
+                  gradient: AuroraColors.secondaryGradient,
                   onPressed: () {
                     ref
                         .read(vocabularyRepositoryProvider.notifier)
@@ -495,9 +493,6 @@ class _FlashcardViewState extends ConsumerState<_FlashcardView> {
                   label: 'Got It',
                   icon: Icons.check_rounded,
                   compact: true,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF5A9E8F), Color(0xFF3D7A6D)],
-                  ),
                   onPressed: () {
                     ref
                         .read(vocabularyRepositoryProvider.notifier)
@@ -518,12 +513,12 @@ class _FlashcardViewState extends ConsumerState<_FlashcardView> {
       key: const ValueKey('front'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.translate_rounded,
+        Icon(Icons.translate_rounded,
             color: AuroraColors.auroraTeal, size: 32),
         const SizedBox(height: 16),
         Text(
           word.word,
-          style: const TextStyle(
+          style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
             color: AuroraColors.textPrimary,
             fontSize: 28,
             fontWeight: FontWeight.bold,
@@ -534,7 +529,7 @@ class _FlashcardViewState extends ConsumerState<_FlashcardView> {
           const SizedBox(height: 8),
           Text(
             'from ${word.bookTitle}',
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textTertiary,
               fontSize: 13,
             ),
@@ -551,7 +546,7 @@ class _FlashcardViewState extends ConsumerState<_FlashcardView> {
       children: [
         Text(
           word.word,
-          style: const TextStyle(
+          style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
             color: AuroraColors.auroraTeal,
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -561,7 +556,7 @@ class _FlashcardViewState extends ConsumerState<_FlashcardView> {
         const SizedBox(height: 12),
         Text(
           word.definition,
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textPrimary,
             fontSize: 17,
             height: 1.5,
@@ -584,7 +579,7 @@ class _FlashcardViewState extends ConsumerState<_FlashcardView> {
             ),
             child: Text(
               '"${word.context}"',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textSecondary,
                 fontSize: 14,
                 fontStyle: FontStyle.italic,

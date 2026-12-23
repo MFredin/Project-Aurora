@@ -171,7 +171,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
         const SizedBox(height: 16),
 
         // Title
-        const Row(
+        Row(
           children: [
             Icon(Icons.auto_awesome_rounded,
                 color: AuroraColors.auroraTeal, size: 24),
@@ -189,7 +189,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
         const SizedBox(height: 4),
         Text(
           'Chapter ${widget.book.progress.currentChapter + 1} of ${widget.book.chapters.length}',
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textTertiary,
             fontSize: 13,
           ),
@@ -276,7 +276,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -284,7 +284,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                     ),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textTertiary,
                         fontSize: 12,
                       ),
@@ -299,7 +299,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                   onPressed: onTap,
                 ),
               if (isLoading)
-                const SizedBox(
+                SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
@@ -311,7 +311,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
           ),
           if (result != null) ...[
             const SizedBox(height: 12),
-            const Divider(color: Color(0xFF252E27), height: 1),
+            Divider(color: AuroraColors.border, height: 1),
             const SizedBox(height: 12),
             result,
           ],
@@ -323,7 +323,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
   Widget _buildTextResult(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         color: AuroraColors.textSecondary,
         fontSize: 14,
         height: 1.5,
@@ -333,7 +333,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
 
   Widget _buildCharacterResults(List<CharacterInfo> characters) {
     if (characters.isEmpty) {
-      return const Text(
+      return Text(
         'No characters identified yet. Keep reading!',
         style: TextStyle(color: AuroraColors.textTertiary, fontSize: 14),
       );
@@ -356,7 +356,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                 child: Center(
                   child: Text(
                     c.name.isNotEmpty ? c.name[0].toUpperCase() : '?',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.auroraTeal,
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -371,7 +371,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                   children: [
                     Text(
                       c.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
@@ -380,7 +380,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                     if (c.description.isNotEmpty)
                       Text(
                         c.description,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textSecondary,
                           fontSize: 13,
                           height: 1.4,
@@ -403,9 +403,9 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                               ),
                               child: Text(
                                 r,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AuroraColors.auroraGreen,
-                                  fontSize: 11,
+                                  fontSize: 13,
                                 ),
                               ),
                             );
@@ -414,9 +414,9 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                       ),
                     Text(
                       'First appears: Chapter ${c.firstAppearanceChapter}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textTertiary,
-                        fontSize: 11,
+                        fontSize: 13,
                       ),
                     ),
                   ],
@@ -434,7 +434,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.question_answer_rounded,
                   color: AuroraColors.auroraTeal, size: 22),
@@ -469,13 +469,13 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
               Expanded(
                 child: TextField(
                   controller: _questionController,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textPrimary,
                     fontSize: 14,
                   ),
                   decoration: InputDecoration(
                     hintText: 'What is the significance of...',
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                       color: AuroraColors.textTertiary,
                       fontSize: 14,
                     ),
@@ -493,7 +493,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
               ),
               const SizedBox(width: 8),
               _loadingAnswer
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
@@ -502,7 +502,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                       ),
                     )
                   : IconButton(
-                      icon: const Icon(Icons.send_rounded,
+                      icon: Icon(Icons.send_rounded,
                           color: AuroraColors.auroraTeal),
                       onPressed: _askQuestion,
                     ),
@@ -510,7 +510,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
           ),
           if (_questionAnswer != null) ...[
             const SizedBox(height: 12),
-            const Divider(color: Color(0xFF252E27), height: 1),
+            Divider(color: AuroraColors.border, height: 1),
             const SizedBox(height: 12),
             _buildTextResult(_questionAnswer!),
           ],
@@ -526,7 +526,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
           Icon(Icons.check_circle_rounded,
               color: AuroraColors.auroraGreen, size: 18),
           const SizedBox(width: 8),
-          const Text(
+          Text(
             'No content warnings detected.',
             style: TextStyle(
               color: AuroraColors.auroraGreen,
@@ -561,7 +561,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                   w.severityLabel,
                   style: TextStyle(
                     color: severityColor,
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -573,7 +573,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                   children: [
                     Text(
                       w.category,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
@@ -582,7 +582,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                     if (w.description.isNotEmpty)
                       Text(
                         w.description,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textTertiary,
                           fontSize: 12,
                         ),
@@ -599,7 +599,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
 
   Widget _buildDiscussionResults(List<String> questions) {
     if (questions.isEmpty) {
-      return const Text(
+      return Text(
         'No discussion questions generated.',
         style: TextStyle(color: AuroraColors.textTertiary, fontSize: 14),
       );
@@ -623,7 +623,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
                 child: Center(
                   child: Text(
                     '${entry.key + 1}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.auroraGreen,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -635,7 +635,7 @@ class _AiToolsPanelContentState extends ConsumerState<_AiToolsPanelContent> {
               Expanded(
                 child: Text(
                   entry.value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textSecondary,
                     fontSize: 14,
                     height: 1.4,

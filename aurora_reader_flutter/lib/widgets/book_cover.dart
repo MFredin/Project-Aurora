@@ -71,7 +71,7 @@ class BookCover extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Colors.white.withOpacity(0.8),
-                              fontSize: 11,
+                              fontSize: 13,
                               shadows: const [
                                 Shadow(blurRadius: 8, color: Colors.black54),
                               ],
@@ -98,7 +98,7 @@ class BookCover extends StatelessWidget {
                   minHeight: 3,
                   backgroundColor: Colors.black.withOpacity(0.3),
                   valueColor:
-                      const AlwaysStoppedAnimation(AuroraColors.auroraTeal),
+                      AlwaysStoppedAnimation(AuroraColors.auroraTeal),
                 ),
               ),
             ),

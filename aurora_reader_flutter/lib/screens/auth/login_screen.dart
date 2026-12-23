@@ -6,6 +6,7 @@ import '../../core/theme/aurora_widgets.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/auth/auth_service.dart';
 import '../../services/logging/error_logger.dart';
+import '../../widgets/brand_mark.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -78,24 +79,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const SizedBox(height: 40),
-                    SizedBox(
-                      width: 48,
-                      height: 52,
-                      child: CustomPaint(painter: _BindRunePainter()),
-                    ),
+                    const BrandMark(),
                     const SizedBox(height: 16),
-                    Text(
-                      'EDDA',
-                      style: TextStyle(
-                        color: AuroraColors.auroraTeal,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 6,
-                        fontFamily: 'Georgia',
-                      ),
-                    ),
+                    const BrandName(),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Welcome back',
                       style: TextStyle(
                         color: AuroraColors.textSecondary,
@@ -117,7 +105,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         child: Text(
                           _error!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.auroraWarm,
                             fontSize: 13,
                           ),
@@ -156,7 +144,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     SizedBox(
                       width: double.infinity,
                       child: _loading
-                          ? const Center(
+                          ? Center(
                               child: SizedBox(
                                 width: 24,
                                 height: 24,
@@ -178,7 +166,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     SizedBox(
                       width: double.infinity,
                       child: _googleLoading
-                          ? const Center(
+                          ? Center(
                               child: SizedBox(
                                 width: 24,
                                 height: 24,
@@ -195,7 +183,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           "Don't have an account? ",
                           style: TextStyle(
                             color: AuroraColors.textSecondary,
@@ -204,7 +192,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         GestureDetector(
                           onTap: () => context.go('/signup'),
-                          child: const Text(
+                          child: Text(
                             'Create one',
                             style: TextStyle(
                               color: AuroraColors.auroraTeal,
@@ -252,14 +240,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       children: [
         Expanded(
           child: Divider(
-            color: const Color(0xFF252E27).withOpacity(0.6),
+            color: AuroraColors.border.withOpacity(0.6),
           ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textTertiary,
               fontSize: 13,
             ),
@@ -267,7 +255,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         Expanded(
           child: Divider(
-            color: const Color(0xFF252E27).withOpacity(0.6),
+            color: AuroraColors.border.withOpacity(0.6),
           ),
         ),
       ],
@@ -283,7 +271,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           color: AuroraColors.surface.withOpacity(0.75),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: const Color(0xFF252E27),
+            color: AuroraColors.border,
             width: 0.5,
           ),
         ),
@@ -296,11 +284,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 color: AuroraColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                fontFamily: 'Georgia',
+                fontFamily: RavnoryTokens.fontReading,
               ),
             ),
             const SizedBox(width: 10),
-            const Text(
+            Text(
               'Continue with Google',
               style: TextStyle(
                 color: AuroraColors.textPrimary,
@@ -328,7 +316,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         color: AuroraColors.surface.withOpacity(0.75),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: const Color(0xFF252E27),
+          color: AuroraColors.border,
           width: 0.5,
         ),
       ),
@@ -337,12 +325,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         obscureText: obscure,
         keyboardType: keyboardType,
         onSubmitted: onSubmitted,
-        style: const TextStyle(color: AuroraColors.textPrimary, fontSize: 15),
+        style: TextStyle(color: AuroraColors.textPrimary, fontSize: 15),
         decoration: InputDecoration(
           prefixIcon: Icon(icon, color: AuroraColors.textTertiary, size: 20),
           suffixIcon: suffixIcon,
           hintText: hint,
-          hintStyle: const TextStyle(color: AuroraColors.textTertiary),
+          hintStyle: TextStyle(color: AuroraColors.textTertiary),
           border: InputBorder.none,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -352,58 +340,3 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-class _BindRunePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final ember = Paint()
-      ..color = AuroraColors.auroraTeal
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.0
-      ..strokeCap = StrokeCap.square
-      ..strokeJoin = StrokeJoin.miter;
-
-    final lichen = Paint()
-      ..color = AuroraColors.auroraGreen.withOpacity(0.6)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.square
-      ..strokeJoin = StrokeJoin.miter;
-
-    final cx = w * 0.5;
-    final top = h * 0.0;
-    final bot = h * 1.0;
-    final mid = h * 0.5;
-
-    canvas.drawLine(Offset(cx, top), Offset(cx, bot), ember);
-
-    final dRight = w * 0.95;
-    canvas.drawLine(Offset(cx, top), Offset(dRight, mid), lichen);
-    canvas.drawLine(Offset(dRight, mid), Offset(cx, bot), lichen);
-    canvas.drawLine(Offset(cx, top), Offset(w * 0.05, mid), lichen);
-    canvas.drawLine(Offset(w * 0.05, mid), Offset(cx, bot), lichen);
-
-    final eTop = h * 0.22;
-    final eMid = h * 0.38;
-    final eBot = h * 0.54;
-    final eRight = w * 0.82;
-    canvas.drawLine(Offset(cx, eTop), Offset(eRight, eMid), ember);
-    canvas.drawLine(Offset(eRight, eMid), Offset(cx, eBot), ember);
-
-    final serifW = w * 0.12;
-    final serifPaint = Paint()
-      ..color = AuroraColors.auroraTeal
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.square;
-    canvas.drawLine(
-        Offset(cx - serifW, top), Offset(cx + serifW, top), serifPaint);
-    canvas.drawLine(
-        Offset(cx - serifW, bot), Offset(cx + serifW, bot), serifPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}

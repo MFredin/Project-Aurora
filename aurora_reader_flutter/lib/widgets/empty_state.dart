@@ -27,31 +27,15 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [
-                    AuroraColors.auroraPurple.withOpacity(0.3),
-                    AuroraColors.auroraTeal.withOpacity(0.3),
-                  ],
-                ),
-              ),
-              child: ShaderMask(
-                shaderCallback: (bounds) =>
-                    AuroraColors.accentGradient.createShader(bounds),
-                child: Icon(icon, color: Colors.white, size: 48),
-              ),
-            ),
+            Icon(icon, color: AuroraColors.textSecondary, size: 48),
             const SizedBox(height: 24),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textPrimary,
-                fontSize: 20,
+                fontFamily: RavnoryTokens.fontDisplay,
+                fontSize: 22,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -59,7 +43,7 @@ class EmptyState extends StatelessWidget {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textSecondary,
                 fontSize: 14,
                 height: 1.4,

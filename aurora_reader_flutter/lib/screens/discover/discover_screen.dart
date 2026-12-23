@@ -113,10 +113,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: const Text('Discover',
+          title: Text('Discover',
               style: TextStyle(color: AuroraColors.textPrimary)),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded,
+            icon: Icon(Icons.arrow_back_rounded,
                 color: AuroraColors.textPrimary),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
@@ -133,7 +133,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 color: AuroraColors.surface.withOpacity(0.6),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: const Color(0xFF252E27),
+                  color: AuroraColors.border,
                   width: 0.5,
                 ),
               ),
@@ -143,16 +143,16 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   setState(() => _searchQuery = v);
                   _performSearch(v);
                 },
-                style: const TextStyle(color: AuroraColors.textPrimary),
+                style: TextStyle(color: AuroraColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Search books, authors, ISBN...',
                   hintStyle:
-                      const TextStyle(color: AuroraColors.textTertiary),
-                  prefixIcon: const Icon(Icons.search_rounded,
+                      TextStyle(color: AuroraColors.textTertiary),
+                  prefixIcon: Icon(Icons.search_rounded,
                       color: AuroraColors.textTertiary),
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear_rounded,
+                          icon: Icon(Icons.clear_rounded,
                               color: AuroraColors.textTertiary),
                           onPressed: () {
                             _searchController.clear();
@@ -173,7 +173,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
             // Search results or browse content
             if (_isSearching)
-              const Center(
+              Center(
                 child: Padding(
                   padding: EdgeInsets.all(40),
                   child: CircularProgressIndicator(
@@ -210,7 +210,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       children: [
         Text(
           '${_searchResults.length} results',
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textTertiary,
             fontSize: 13,
           ),
@@ -241,21 +241,21 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                       children: [
                         Text(
                           r['title'] as String,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textPrimary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         Text(
                           r['author'] as String,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textSecondary,
                             fontSize: 13,
                           ),
                         ),
                         Text(
                           r['year'] as String,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textTertiary,
                             fontSize: 12,
                           ),
@@ -283,7 +283,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
             Icon(Icons.mood_rounded,
                 color: AuroraColors.auroraPurple, size: 20),
@@ -333,7 +333,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               color: AuroraColors.surface.withOpacity(0.6),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: const Color(0xFF252E27),
+                color: AuroraColors.border,
                 width: 0.5,
               ),
             ),
@@ -342,13 +342,13 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               children: [
                 Text(
                   'Books matching: ${_selectedMoods.join(", ")}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
                     fontSize: 12,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Mood-filtered search results will appear here when connected to a library.',
                   style: TextStyle(
                     color: AuroraColors.textSecondary,
@@ -370,7 +370,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
             Icon(Icons.auto_awesome_rounded,
                 color: AuroraColors.manuscriptGold, size: 20),
@@ -398,12 +398,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.favorite_rounded,
+                    Icon(Icons.favorite_rounded,
                         color: AuroraColors.auroraWarm, size: 14),
                     const SizedBox(width: 6),
                     Text(
                       'Because you loved $likedTitle',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textSecondary,
                         fontSize: 13,
                         fontStyle: FontStyle.italic,
@@ -450,7 +450,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       color: Colors.white,
-                                      fontSize: 11,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.bold,
                                       shadows: [
                                         Shadow(
@@ -467,9 +467,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               rec['author']!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AuroraColors.textTertiary,
-                                fontSize: 11,
+                                fontSize: 13,
                               ),
                             ),
                           ],
@@ -496,7 +496,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
             Icon(Icons.people_rounded,
                 color: AuroraColors.auroraGreen, size: 20),
@@ -550,13 +550,13 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                             children: [
                               TextSpan(
                                 text: rec.fromUserName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AuroraColors.textPrimary,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
                                 ),
                               ),
-                              const TextSpan(
+                              TextSpan(
                                 text: ' recommends',
                                 style: TextStyle(
                                   color: AuroraColors.textSecondary,
@@ -586,7 +586,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                 children: [
                                   Text(
                                     rec.bookTitle,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AuroraColors.textPrimary,
                                       fontWeight: FontWeight.w500,
                                       fontSize: 13,
@@ -594,9 +594,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                   ),
                                   Text(
                                     'by ${rec.bookAuthor}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AuroraColors.textTertiary,
-                                      fontSize: 11,
+                                      fontSize: 13,
                                     ),
                                   ),
                                 ],
@@ -608,7 +608,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                           const SizedBox(height: 6),
                           Text(
                             '"${rec.personalNote}"',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textSecondary,
                               fontSize: 12,
                               fontStyle: FontStyle.italic,
@@ -632,7 +632,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
             Icon(Icons.trending_up_rounded,
                 color: AuroraColors.auroraWarm, size: 20),
@@ -702,7 +702,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                       book['author'] as String,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textSecondary,
                         fontSize: 12,
                       ),
@@ -721,7 +721,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Browse by Genre',
           style: TextStyle(
             color: AuroraColors.textPrimary,
@@ -753,7 +753,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                       children: [
                         Text(
                           g['name'] as String,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -761,9 +761,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                         ),
                         Text(
                           '${g['count']} books',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textTertiary,
-                            fontSize: 11,
+                            fontSize: 13,
                           ),
                         ),
                       ],
@@ -782,10 +782,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return AuroraCard(
       child: Column(
         children: [
-          const Icon(Icons.public_rounded,
+          Icon(Icons.public_rounded,
               color: AuroraColors.auroraBlue, size: 36),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Open Library',
             style: TextStyle(
               color: AuroraColors.textPrimary,
@@ -794,7 +794,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Search millions of free books from the Internet Archive',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -859,8 +859,8 @@ class _MoodChipState extends State<_MoodChip> {
                 ? null
                 : Border.all(
                     color: Color.lerp(
-                      const Color(0xFF252E27),
-                      const Color(0xFF354038),
+                      AuroraColors.border,
+                      AuroraColors.textSecondary,
                       _hovering ? 1.0 : 0.0,
                     )!,
                     width: 0.5,
@@ -872,7 +872,7 @@ class _MoodChipState extends State<_MoodChip> {
               Icon(
                 widget.icon,
                 color: widget.isSelected
-                    ? const Color(0xFFF0E8D8)
+                    ? AuroraColors.onAccent
                     : AuroraColors.textTertiary,
                 size: 16,
               ),
@@ -881,7 +881,7 @@ class _MoodChipState extends State<_MoodChip> {
                 widget.label,
                 style: TextStyle(
                   color: widget.isSelected
-                      ? const Color(0xFFF0E8D8)
+                      ? AuroraColors.onAccent
                       : AuroraColors.textSecondary,
                   fontWeight: FontWeight.w500,
                   fontSize: 13,

@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive/hive.dart';
 import '../../core/constants/app_constants.dart';
-import '../../core/layout/responsive.dart';
 import '../../core/theme/aurora_theme.dart';
 import '../../core/theme/aurora_widgets.dart';
 
+/// Three manuscript pages: the World Tree, then Huginn (thought) and
+/// Muninn (memory). Uses the reader's theme, so it leads straight into the app.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -14,231 +15,146 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  final _pageController = PageController();
-  int _currentPage = 0;
-
-  final _pages = const [
-    _OnboardingPage(
-      icon: Icons.auto_awesome_rounded,
-      title: 'Welcome to Edda',
-      subtitle:
-          'Your complete reading life in one place — read, track, capture, and preserve what matters.',
-      gradient: AuroraColors.accentGradient,
-    ),
-    _OnboardingPage(
-      icon: Icons.menu_book_rounded,
-      title: '11 Formats Supported',
-      subtitle:
-          'EPUB, PDF, TXT, MOBI, FB2, CBZ, CBR, RTF, DJVU, AZW3, and DOCX — your books, your formats.',
-      gradient: AuroraColors.secondaryGradient,
-    ),
-    _OnboardingPage(
-      icon: Icons.insights_rounded,
-      title: 'Track Your Reading Life',
-      subtitle:
-          'Streaks, goals, highlights, vocabulary, and achievements — everything grows as you read.',
-      gradient: AuroraColors.warmGradient,
-    ),
-    _OnboardingPage(
-      icon: Icons.psychology_rounded,
-      title: 'AI Reading Companion',
-      subtitle:
-          'Ask questions about your books, get summaries, build character maps, and review vocabulary.',
-      gradient: LinearGradient(
-        colors: [AuroraColors.auroraPurple, AuroraColors.auroraPink],
-      ),
-    ),
-    _OnboardingPage(
-      icon: Icons.download_rounded,
-      title: 'Import Your Library',
-      subtitle:
-          'Add EPUB or PDF files directly, or import your reading history from Goodreads, StoryGraph, or Kindle.',
-      gradient: AuroraColors.secondaryGradient,
-    ),
+  static const _pages = [
+    (art: 'world-tree', title: 'Ravnory', text: 'Thought travels. Memory returns.'),
+    (art: 'huginn', title: 'Thought goes out', text: 'Open a book and Huginn flies with you.'),
+    (art: 'muninn', title: 'Memory returns', text: 'The lines you mark, Muninn brings home.'),
   ];
+
+  final _controller = PageController();
+  int _page = 0;
+
+  bool get _isLast => _page == _pages.length - 1;
 
   void _finish() {
     Hive.box('aurora_reader').put(AppConstants.onboardingSeenKey, true);
     context.go('/library');
   }
 
+  void _next() {
+    if (_isLast) return _finish();
+    _controller.nextPage(
+        duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+  }
+
   @override
   void dispose() {
-    _pageController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AuroraBackground(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
-              child: Column(
-                children: [
-                  // Skip button
-                  Align(
-                alignment: Alignment.topRight,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: TextButton(
-                    onPressed: () => _finish(),
-                    child: const Text(
-                      'Skip',
-                      style: TextStyle(
-                        color: AuroraColors.textSecondary,
-                        fontSize: 15,
-                      ),
+    final mode = AuroraColors.isDark ? 'dark' : 'light';
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: TextButton(
+                      onPressed: _finish,
+                      child: Text('Skip',
+                          style: TextStyle(color: AuroraColors.textSecondary)),
                     ),
                   ),
                 ),
-              ),
-
-              // Page content
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: _pages.length,
-                  onPageChanged: (i) => setState(() => _currentPage = i),
-                  itemBuilder: (context, index) {
-                    final page = _pages[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 40),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Icon with gradient
-                          Container(
-                            width: 120,
-                            height: 120,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: page.gradient,
-                              boxShadow: [
-                                BoxShadow(
-                                  color:
-                                      AuroraColors.auroraTeal.withOpacity(0.3),
-                                  blurRadius: 30,
-                                  offset: const Offset(0, 10),
-                                ),
-                              ],
-                            ),
-                            child: Icon(page.icon,
-                                color: Colors.white, size: 52),
-                          ),
-                          const SizedBox(height: 48),
-                          Text(
-                            page.title,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AuroraColors.textPrimary,
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            page.subtitle,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AuroraColors.textSecondary,
-                              fontSize: 16,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                Expanded(
+                  child: PageView.builder(
+                    controller: _controller,
+                    itemCount: _pages.length,
+                    onPageChanged: (i) => setState(() => _page = i),
+                    itemBuilder: (context, i) => _buildPage(_pages[i], mode),
+                  ),
                 ),
-              ),
-
-              // Page indicators + button
-              Padding(
-                padding: const EdgeInsets.fromLTRB(40, 0, 40, 40),
-                child: Column(
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Dots
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(_pages.length, (i) {
-                        final isActive = i == _currentPage;
-                        return AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          width: isActive ? 24 : 8,
-                          height: 8,
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          decoration: BoxDecoration(
-                            color: isActive
-                                ? AuroraColors.auroraTeal
-                                : AuroraColors.surface,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        );
-                      }),
-                    ),
-                    const SizedBox(height: 32),
-
-                    // Action button
-                    SizedBox(
-                      width: double.infinity,
-                      child: AuroraButton(
-                        label: _currentPage == _pages.length - 1
-                            ? 'Import Books'
-                            : 'Next',
-                        icon: _currentPage == _pages.length - 1
-                            ? Icons.add_rounded
-                            : null,
-                        onPressed: () {
-                          if (_currentPage == _pages.length - 1) {
-                            _finish();
-                          } else {
-                            _pageController.nextPage(
-                              duration: const Duration(milliseconds: 400),
-                              curve: Curves.easeInOut,
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    if (_currentPage == _pages.length - 1)
-                      TextButton(
-                        onPressed: () => _finish(),
-                        child: const Text(
-                          'Explore first',
-                          style: TextStyle(
-                            color: AuroraColors.textSecondary,
-                            fontSize: 14,
-                          ),
+                    for (var i = 0; i < _pages.length; i++)
+                      Container(
+                        width: 8,
+                        height: 8,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i == _page
+                              ? AuroraColors.auroraTeal
+                              : AuroraColors.border,
                         ),
                       ),
                   ],
                 ),
-              ),
-            ],
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+                  child: AuroraButton(
+                    label: _isLast
+                        ? 'Open your library'
+                        : _page == 0
+                            ? 'Begin'
+                            : 'Next',
+                    onPressed: _next,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
-}
 
-class _OnboardingPage {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final LinearGradient gradient;
-
-  const _OnboardingPage({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.gradient,
-  });
+  Widget _buildPage(({String art, String title, String text}) page, String mode) {
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'assets/brand/${page.art}-$mode.png',
+                height: (box.maxHeight * 0.62).clamp(160.0, 340.0),
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(height: 28),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                        text: page.title[0],
+                        style: TextStyle(color: AuroraColors.auroraTeal)),
+                    TextSpan(text: page.title.substring(1)),
+                  ]),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: RavnoryTokens.fontDisplay,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 30,
+                    color: AuroraColors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: Text(
+                  page.text,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontSize: 17, color: AuroraColors.textSecondary),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

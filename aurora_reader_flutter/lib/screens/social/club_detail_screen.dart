@@ -41,12 +41,12 @@ class _ClubDetailScreenState extends ConsumerState<ClubDetailScreen>
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_rounded,
+              icon: Icon(Icons.arrow_back_rounded,
                   color: AuroraColors.textPrimary),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
           ),
-          body: const Center(
+          body: Center(
             child: Text('Club not found',
                 style: TextStyle(color: AuroraColors.textSecondary)),
           ),
@@ -60,9 +60,9 @@ class _ClubDetailScreenState extends ConsumerState<ClubDetailScreen>
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           title: Text(club.name,
-              style: const TextStyle(color: AuroraColors.textPrimary)),
+              style: TextStyle(color: AuroraColors.textPrimary)),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded,
+            icon: Icon(Icons.arrow_back_rounded,
                 color: AuroraColors.textPrimary),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
@@ -119,7 +119,7 @@ class _OverviewTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'About',
                 style: TextStyle(
                   color: AuroraColors.textPrimary,
@@ -130,7 +130,7 @@ class _OverviewTab extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 club.description,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.textSecondary,
                   fontSize: 14,
                   height: 1.5,
@@ -147,7 +147,7 @@ class _OverviewTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Currently Reading',
                   style: TextStyle(
                     color: AuroraColors.textPrimary,
@@ -185,7 +185,7 @@ class _OverviewTab extends StatelessWidget {
                         children: [
                           Text(
                             club.currentBookTitle!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textPrimary,
                               fontWeight: FontWeight.w600,
                               fontSize: 15,
@@ -194,7 +194,7 @@ class _OverviewTab extends StatelessWidget {
                           if (club.currentBookAuthor != null)
                             Text(
                               'by ${club.currentBookAuthor}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AuroraColors.textSecondary,
                                 fontSize: 13,
                               ),
@@ -222,10 +222,10 @@ class _OverviewTab extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today_rounded,
+                    Icon(Icons.calendar_today_rounded,
                         color: AuroraColors.auroraGreen, size: 18),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Reading Schedule',
                       style: TextStyle(
                         color: AuroraColors.textPrimary,
@@ -238,7 +238,7 @@ class _OverviewTab extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${club.schedule!.chaptersPerWeek} chapters per week',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
                     fontSize: 12,
                   ),
@@ -282,16 +282,16 @@ class _OverviewTab extends StatelessWidget {
             minHeight: 5,
             backgroundColor: AuroraColors.surface,
             valueColor:
-                const AlwaysStoppedAnimation(AuroraColors.auroraGreen),
+                AlwaysStoppedAnimation(AuroraColors.auroraGreen),
           ),
         ),
         if (nextMilestoneText.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
             nextMilestoneText,
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textTertiary,
-              fontSize: 11,
+              fontSize: 13,
             ),
           ),
         ],
@@ -325,7 +325,7 @@ class _OverviewTab extends StatelessWidget {
             ),
             child: Center(
               child: isPast
-                  ? const Icon(Icons.check_rounded,
+                  ? Icon(Icons.check_rounded,
                       color: AuroraColors.auroraGreen, size: 14)
                   : Text(
                       '${milestone.weekNumber}',
@@ -333,7 +333,7 @@ class _OverviewTab extends StatelessWidget {
                         color: isCurrent
                             ? AuroraColors.auroraTeal
                             : AuroraColors.textTertiary,
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -359,7 +359,7 @@ class _OverviewTab extends StatelessWidget {
               color: isCurrent
                   ? AuroraColors.auroraTeal
                   : AuroraColors.textTertiary,
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
@@ -403,7 +403,7 @@ class _DiscussionsTabState extends ConsumerState<_DiscussionsTab> {
           backgroundColor: AuroraColors.surfaceElevated,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          title: const Text(
+          title: Text(
             'New Discussion',
             style: TextStyle(color: AuroraColors.textPrimary),
           ),
@@ -413,11 +413,11 @@ class _DiscussionsTabState extends ConsumerState<_DiscussionsTab> {
               children: [
                 TextField(
                   controller: titleController,
-                  style: const TextStyle(color: AuroraColors.textPrimary),
+                  style: TextStyle(color: AuroraColors.textPrimary),
                   decoration: InputDecoration(
                     hintText: 'Discussion title',
                     hintStyle:
-                        const TextStyle(color: AuroraColors.textTertiary),
+                        TextStyle(color: AuroraColors.textTertiary),
                     filled: true,
                     fillColor: AuroraColors.surface,
                     border: OutlineInputBorder(
@@ -429,10 +429,10 @@ class _DiscussionsTabState extends ConsumerState<_DiscussionsTab> {
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    const Icon(Icons.lock_outline_rounded,
+                    Icon(Icons.lock_outline_rounded,
                         color: AuroraColors.textTertiary, size: 16),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Spoiler gate: Chapter',
                       style: TextStyle(
                         color: AuroraColors.textSecondary,
@@ -451,7 +451,7 @@ class _DiscussionsTabState extends ConsumerState<_DiscussionsTab> {
                         value: chapterGate,
                         dropdownColor: AuroraColors.surfaceElevated,
                         underline: const SizedBox(),
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: AuroraColors.textPrimary, fontSize: 13),
                         items: List.generate(
                           25,
@@ -475,7 +475,7 @@ class _DiscussionsTabState extends ConsumerState<_DiscussionsTab> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel',
+              child: Text('Cancel',
                   style: TextStyle(color: AuroraColors.textSecondary)),
             ),
             TextButton(
@@ -495,7 +495,7 @@ class _DiscussionsTabState extends ConsumerState<_DiscussionsTab> {
                   Navigator.pop(ctx);
                 }
               },
-              child: const Text('Post',
+              child: Text('Post',
                   style: TextStyle(color: AuroraColors.auroraTeal)),
             ),
           ],
@@ -517,7 +517,7 @@ class _DiscussionsTabState extends ConsumerState<_DiscussionsTab> {
               Expanded(
                 child: Text(
                   '${threads.length} discussions',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
                     fontSize: 13,
                   ),
@@ -542,13 +542,13 @@ class _DiscussionsTabState extends ConsumerState<_DiscussionsTab> {
                           color: AuroraColors.textTertiary.withOpacity(0.5),
                           size: 48),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'No discussions yet',
                         style: TextStyle(
                             color: AuroraColors.textSecondary, fontSize: 14),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Start a conversation about the book!',
                         style: TextStyle(
                             color: AuroraColors.textTertiary, fontSize: 12),
@@ -632,14 +632,14 @@ class _ThreadCardState extends State<_ThreadCard> {
                       if (widget.isSpoiler && !_spoilerAcknowledged)
                         Row(
                           children: [
-                            const Icon(Icons.warning_amber_rounded,
+                            Icon(Icons.warning_amber_rounded,
                                 color: AuroraColors.auroraWarm, size: 14),
                             const SizedBox(width: 4),
                             Text(
                               'Spoilers: Chapter ${thread.chapterGate}+',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AuroraColors.auroraWarm,
-                                fontSize: 11,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -667,7 +667,7 @@ class _ThreadCardState extends State<_ThreadCard> {
                         children: [
                           Text(
                             thread.authorName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textSecondary,
                               fontSize: 12,
                             ),
@@ -675,9 +675,9 @@ class _ThreadCardState extends State<_ThreadCard> {
                           const SizedBox(width: 8),
                           Text(
                             _timeAgo(thread.createdAt),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textTertiary,
-                              fontSize: 11,
+                              fontSize: 13,
                             ),
                           ),
                         ],
@@ -695,12 +695,12 @@ class _ThreadCardState extends State<_ThreadCard> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.chat_bubble_outline_rounded,
+                      Icon(Icons.chat_bubble_outline_rounded,
                           color: AuroraColors.textTertiary, size: 12),
                       const SizedBox(width: 4),
                       Text(
                         '${thread.replyCount}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textTertiary,
                           fontSize: 12,
                         ),
@@ -716,7 +716,7 @@ class _ThreadCardState extends State<_ThreadCard> {
               Container(
                 width: double.infinity,
                 height: 1,
-                color: const Color(0xFF252E27).withOpacity(0.6),
+                color: AuroraColors.border.withOpacity(0.6),
               ),
               const SizedBox(height: 8),
               ...thread.replies.map((reply) => Padding(
@@ -752,7 +752,7 @@ class _ThreadCardState extends State<_ThreadCard> {
                                 children: [
                                   Text(
                                     reply.authorName,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AuroraColors.textPrimary,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 12,
@@ -761,9 +761,9 @@ class _ThreadCardState extends State<_ThreadCard> {
                                   const SizedBox(width: 6),
                                   Text(
                                     _timeAgo(reply.createdAt),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AuroraColors.textTertiary,
-                                      fontSize: 10,
+                                      fontSize: 12,
                                     ),
                                   ),
                                 ],
@@ -771,7 +771,7 @@ class _ThreadCardState extends State<_ThreadCard> {
                               const SizedBox(height: 2),
                               Text(
                                 reply.content,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AuroraColors.textSecondary,
                                   fontSize: 13,
                                   height: 1.4,
@@ -796,7 +796,7 @@ class _ThreadCardState extends State<_ThreadCard> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.warning_amber_rounded,
                 color: AuroraColors.auroraWarm, size: 22),
@@ -811,7 +811,7 @@ class _ThreadCardState extends State<_ThreadCard> {
           'This discussion contains spoilers for Chapter ${widget.thread.chapterGate} and beyond. '
           'You are currently on Chapter ${widget.userChapter}.\n\n'
           'Do you want to continue?',
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textSecondary,
             fontSize: 14,
             height: 1.5,
@@ -820,7 +820,7 @@ class _ThreadCardState extends State<_ThreadCard> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Go back',
+            child: Text('Go back',
                 style: TextStyle(color: AuroraColors.textSecondary)),
           ),
           TextButton(
@@ -831,7 +831,7 @@ class _ThreadCardState extends State<_ThreadCard> {
                 _expanded = true;
               });
             },
-            child: const Text('Show anyway',
+            child: Text('Show anyway',
                 style: TextStyle(color: AuroraColors.auroraWarm)),
           ),
         ],
@@ -853,7 +853,7 @@ class _VoteTab extends ConsumerWidget {
 
     return Column(
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
           child: Row(
             children: [
@@ -871,7 +871,7 @@ class _VoteTab extends ConsumerWidget {
             ],
           ),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: Text(
             'Ranked by community votes. Tap to cast your vote.',
@@ -891,7 +891,7 @@ class _VoteTab extends ConsumerWidget {
                           color: AuroraColors.textTertiary.withOpacity(0.5),
                           size: 48),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'No candidates yet',
                         style: TextStyle(
                             color: AuroraColors.textSecondary, fontSize: 14),
@@ -965,7 +965,7 @@ class _VoteTab extends ConsumerWidget {
                                     children: [
                                       Text(
                                         vote.bookTitle,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AuroraColors.textPrimary,
                                           fontWeight: FontWeight.w600,
                                           fontSize: 14,
@@ -973,7 +973,7 @@ class _VoteTab extends ConsumerWidget {
                                       ),
                                       Text(
                                         vote.bookAuthor,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AuroraColors.textSecondary,
                                           fontSize: 12,
                                         ),
@@ -994,7 +994,7 @@ class _VoteTab extends ConsumerWidget {
                                     border: Border.all(
                                       color: hasVoted
                                           ? AuroraColors.auroraGreen
-                                          : const Color(0xFF252E27),
+                                          : AuroraColors.border,
                                       width: 0.5,
                                     ),
                                   ),
@@ -1147,7 +1147,7 @@ class _MembersTab extends StatelessWidget {
                         children: [
                           Text(
                             member['name'] as String,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textPrimary,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
@@ -1163,11 +1163,11 @@ class _MembersTab extends StatelessWidget {
                                     AuroraColors.manuscriptGold.withOpacity(0.2),
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'Creator',
                                 style: TextStyle(
                                   color: AuroraColors.manuscriptGold,
-                                  fontSize: 9,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -1185,7 +1185,7 @@ class _MembersTab extends StatelessWidget {
                                 value: member['progress'] as double,
                                 minHeight: 4,
                                 backgroundColor: AuroraColors.surface,
-                                valueColor: const AlwaysStoppedAnimation(
+                                valueColor: AlwaysStoppedAnimation(
                                     AuroraColors.auroraGreen),
                               ),
                             ),
@@ -1193,9 +1193,9 @@ class _MembersTab extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             'Ch. ${member['chapter']}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textTertiary,
-                              fontSize: 11,
+                              fontSize: 13,
                             ),
                           ),
                         ],

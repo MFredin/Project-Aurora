@@ -1,307 +1,163 @@
 import 'package:flutter/material.dart';
+import 'ravnory_tokens.dart';
 
+export 'ravnory_tokens.dart';
+
+/// The active Ravnory colours. Values come from brand/tokens/tokens.json.
+///
+/// The names predate the rebrand and are kept so screens need not change:
+/// `auroraTeal` is the accent, `auroraWarm` is danger, and so on. These are
+/// getters because they follow the light or dark theme, so they cannot be used
+/// in `const` expressions. See [use].
 class AuroraColors {
   AuroraColors._();
 
-  // Stave & Shadow — deep forest night
-  static const deepSpace = Color(0xFF0D1210);
-  static const cosmos = Color(0xFF141A16);
-  static const surface = Color(0xFF1A211C);
-  static const surfaceElevated = Color(0xFF222A24);
+  static RavnoryPalette _p = RavnoryPalette.light;
+  static bool get isDark => identical(_p, RavnoryPalette.dark);
 
-  // Accent colors — ember, patina, and manuscript
-  static const auroraGreen = Color(0xFF5A9E8F);   // lichen teal / copper patina
-  static const auroraTeal = Color(0xFFB87944);     // muted ember (primary accent)
-  static const auroraBlue = Color(0xFF5A9E8F);     // lichen teal (alias)
-  static const auroraPurple = Color(0xFF7A6B5A);   // driftwood
-  static const auroraPink = Color(0xFF8B5E4A);     // smoked clay
-  static const auroraWarm = Color(0xFFC25B3A);     // warning ember
+  /// Switches the palette. The app rebuilds its widgets after calling this.
+  static void use({required bool dark}) =>
+      _p = dark ? RavnoryPalette.dark : RavnoryPalette.light;
 
-  // Manuscript highlight
-  static const manuscriptGold = Color(0xFFA89060);
+  static Color get deepSpace => _p.background;
+  static Color get cosmos => _p.background;
+  static Color get surface => _p.surface;
+  static Color get surfaceElevated => Color.lerp(_p.surface, _p.border, 0.35)!;
+  static Color get border => _p.border;
 
-  // Text hierarchy — fog and moss
-  static const textPrimary = Color(0xFFD4D0C8);
-  static const textSecondary = Color(0xFF8A8680);
-  static const textTertiary = Color(0xFF6B7066);
+  static Color get auroraTeal => _p.accent;
+  static Color get onAccent => _p.onAccent;
+  static Color get auroraGreen => _p.success;
+  static Color get auroraBlue => _p.success;
+  static Color get auroraPurple => _p.textMuted;
+  static Color get auroraPink => _p.accent;
+  static Color get auroraWarm => _p.danger;
+  static Color get manuscriptGold => _p.gold;
+  static Color get ornament => _p.ornament;
 
-  // Tab bar
-  static const tabBarBackground = Color(0xF20D1210);
-  static const tabActive = auroraTeal;
-  static const tabInactive = textTertiary;
+  static Color get textPrimary => _p.text;
+  static Color get textSecondary => _p.textMuted;
+  // One muted tone only: a fainter third tone failed contrast.
+  static Color get textTertiary => _p.textMuted;
 
-  // Gradients — smoldering and mossy
-  static const auroraGradient = LinearGradient(
-    colors: [
-      Color(0x99B87944),
-      Color(0x665A9E8F),
-      Color(0x80A89060),
-      Color(0x4D7A6B5A),
-    ],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
+  static Color get tabActive => _p.accent;
+  static Color get tabInactive => _p.textMuted;
 
-  static const accentGradient = LinearGradient(
-    colors: [Color(0xFFB87944), Color(0xFF9A6338)],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-  );
+  // The brand is flat. These remain for widgets that ask for a gradient.
+  static LinearGradient _flat(Color c) => LinearGradient(colors: [c, c]);
+  static LinearGradient get auroraGradient => _flat(_p.accent);
+  static LinearGradient get accentGradient => _flat(_p.accent);
+  static LinearGradient get secondaryGradient => _flat(_p.success);
+  static LinearGradient get warmGradient => _flat(_p.danger);
 
-  static const secondaryGradient = LinearGradient(
-    colors: [Color(0xFF5A9E8F), Color(0xFF3D7A6D)],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-  );
-
-  static const warmGradient = LinearGradient(
-    colors: [Color(0xFFC25B3A), Color(0xFFB87944)],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-  );
-
-  // Book cover palettes — forest floor and stave church
-  static const coverPalettes = <List<Color>>[
-    [Color(0xFF4A3528), Color(0xFF6B4E38)], // dark bark → warm wood
-    [Color(0xFF2A4A3A), Color(0xFF3D6B52)], // deep pine → forest
-    [Color(0xFF3A4F5A), Color(0xFF5A7A8B)], // fjord slate → cold steel
-    [Color(0xFF5A4A3A), Color(0xFF7A6B5A)], // smoke → driftwood
-    [Color(0xFF6B3A28), Color(0xFF8B5A3A)], // ember → copper
-    [Color(0xFF2A3A2E), Color(0xFF4A5E48)], // shadow pine → moss
-    [Color(0xFF8B6B3A), Color(0xFFA89060)], // amber → manuscript gold
-    [Color(0xFF3A4A4E), Color(0xFF5A9E8F)], // deep water → lichen
+  /// Cover colours for books without artwork. All take light lettering.
+  static const coverPalettes = <Color>[
+    Color(0xFF9E3B22), // rubric
+    Color(0xFF2C3A45), // iron-gall blue
+    Color(0xFF4C5238), // moss
+    Color(0xFF5A3D4E), // plum
+    Color(0xFF6E5526), // ochre
+    Color(0xFF3A2E24), // leather
   ];
 
-  static LinearGradient coverGradient(String title) {
-    final index = title.hashCode.abs() % coverPalettes.length;
-    return LinearGradient(
-      colors: coverPalettes[index],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    );
-  }
+  static LinearGradient coverGradient(String title) =>
+      _flat(coverPalettes[title.hashCode.abs() % coverPalettes.length]);
 }
 
 class AuroraTheme {
   AuroraTheme._();
 
-  static ThemeData get lightTheme => ThemeData(
-        brightness: Brightness.light,
-        scaffoldBackgroundColor: const Color(0xFFF5F2EB),
-        fontFamily: 'sans-serif',
-        colorScheme: const ColorScheme.light(
-          primary: AuroraColors.auroraTeal,
-          secondary: AuroraColors.auroraGreen,
-          surface: Color(0xFFEDE9E0),
-          error: AuroraColors.auroraWarm,
-          onPrimary: Colors.white,
-          onSecondary: Colors.white,
-          onSurface: Color(0xFF2A2A2A),
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.transparent,
-          foregroundColor: Color(0xFF2A2A2A),
-          elevation: 0,
-          centerTitle: true,
-        ),
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: Colors.transparent,
-          selectedItemColor: AuroraColors.auroraTeal,
-          unselectedItemColor: Color(0xFF8A8680),
-          type: BottomNavigationBarType.fixed,
-        ),
-        cardTheme: CardThemeData(
-          color: const Color(0xFFEDE9E0).withOpacity(0.8),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(
-              color: const Color(0xFFD4D0C8).withOpacity(0.5),
-              width: 0.5,
-            ),
-          ),
-          elevation: 0,
-        ),
-        listTileTheme: const ListTileThemeData(
-          textColor: Color(0xFF2A2A2A),
-          iconColor: AuroraColors.auroraTeal,
-        ),
-        textTheme: const TextTheme(
-          headlineLarge: TextStyle(
-              color: Color(0xFF2A2A2A),
-              fontWeight: FontWeight.bold,
-              letterSpacing: -0.5),
-          headlineMedium: TextStyle(
-              color: Color(0xFF2A2A2A),
-              fontWeight: FontWeight.bold,
-              letterSpacing: -0.5),
-          headlineSmall: TextStyle(
-              color: Color(0xFF2A2A2A), fontWeight: FontWeight.w600),
-          titleLarge: TextStyle(
-              color: Color(0xFF2A2A2A), fontWeight: FontWeight.w600),
-          titleMedium: TextStyle(color: Color(0xFF2A2A2A)),
-          titleSmall: TextStyle(color: Color(0xFF5A5550)),
-          bodyLarge: TextStyle(color: Color(0xFF2A2A2A)),
-          bodyMedium: TextStyle(color: Color(0xFF5A5550)),
-          bodySmall: TextStyle(color: Color(0xFF8A8680)),
-          labelLarge: TextStyle(
-              color: Color(0xFF2A2A2A), fontWeight: FontWeight.w600),
-          labelMedium: TextStyle(color: Color(0xFF5A5550)),
-          labelSmall: TextStyle(color: Color(0xFF8A8680)),
-        ),
-        sliderTheme: const SliderThemeData(
-          activeTrackColor: AuroraColors.auroraTeal,
-          thumbColor: AuroraColors.auroraTeal,
-          inactiveTrackColor: Color(0xFFD4D0C8),
-        ),
-        switchTheme: SwitchThemeData(
-          thumbColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) {
-              return AuroraColors.auroraTeal;
-            }
-            return const Color(0xFF8A8680);
-          }),
-          trackColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) {
-              return AuroraColors.auroraTeal.withOpacity(0.3);
-            }
-            return const Color(0xFFD4D0C8);
-          }),
-        ),
-        progressIndicatorTheme: const ProgressIndicatorThemeData(
-          color: AuroraColors.auroraTeal,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: const Color(0xFFEDE9E0),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide.none,
-          ),
-          hintStyle: const TextStyle(color: Color(0xFF8A8680)),
-        ),
-        dividerTheme: DividerThemeData(
-          color: const Color(0xFFD4D0C8).withOpacity(0.6),
-        ),
-        dialogTheme: DialogThemeData(
-          backgroundColor: const Color(0xFFF5F2EB),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        snackBarTheme: const SnackBarThemeData(
-          backgroundColor: Color(0xFF2A2A2A),
-          contentTextStyle: TextStyle(color: Color(0xFFD4D0C8)),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+  static ThemeData get lightTheme => _build(Brightness.light, RavnoryPalette.light);
+  static ThemeData get darkTheme => _build(Brightness.dark, RavnoryPalette.dark);
 
-  static ThemeData get darkTheme => ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: AuroraColors.deepSpace,
-        fontFamily: 'sans-serif',
-        colorScheme: const ColorScheme.dark(
-          primary: AuroraColors.auroraTeal,
-          secondary: AuroraColors.auroraGreen,
-          surface: AuroraColors.surface,
-          error: AuroraColors.auroraWarm,
-          onPrimary: Colors.white,
-          onSecondary: Colors.white,
-          onSurface: AuroraColors.textPrimary,
+  static ThemeData _build(Brightness brightness, RavnoryPalette p) {
+    final card = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(RavnoryTokens.radiusCard),
+      side: BorderSide(color: p.border),
+    );
+    final base = ThemeData(brightness: brightness, fontFamily: RavnoryTokens.fontInterface);
+    TextStyle ink(Color c) => TextStyle(color: c, fontFamily: RavnoryTokens.fontInterface);
+    TextStyle head() => TextStyle(
+        color: p.text, fontFamily: RavnoryTokens.fontDisplay, fontWeight: FontWeight.w600);
+
+    return base.copyWith(
+      scaffoldBackgroundColor: p.background,
+      colorScheme: (brightness == Brightness.dark ? const ColorScheme.dark() : const ColorScheme.light()).copyWith(
+        primary: p.accent,
+        onPrimary: p.onAccent,
+        secondary: p.success,
+        onSecondary: p.onAccent,
+        surface: p.surface,
+        onSurface: p.text,
+        onSurfaceVariant: p.textMuted,
+        error: p.danger,
+        outline: p.border,
+        outlineVariant: p.border,
+        surfaceTint: Colors.transparent,
+        surfaceContainerLowest: p.surface,
+        surfaceContainerLow: p.surface,
+        surfaceContainer: p.surface,
+        surfaceContainerHigh: p.surface,
+        surfaceContainerHighest: p.surface,
+      ),
+      textTheme: base.textTheme.copyWith(
+        headlineLarge: head(),
+        headlineMedium: head(),
+        headlineSmall: head(),
+        titleLarge: head(),
+        titleMedium: ink(p.text),
+        titleSmall: ink(p.textMuted),
+        bodyLarge: ink(p.text),
+        bodyMedium: ink(p.text),
+        bodySmall: ink(p.textMuted),
+        labelLarge: ink(p.text).copyWith(fontWeight: FontWeight.w700),
+        labelMedium: ink(p.textMuted),
+        labelSmall: ink(p.textMuted),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: p.background,
+        foregroundColor: p.text,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        titleTextStyle: head().copyWith(fontSize: 20),
+      ),
+      cardTheme: CardThemeData(color: p.surface, shape: card, elevation: 0),
+      listTileTheme: ListTileThemeData(textColor: p.text, iconColor: p.accent),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: p.accent,
+        thumbColor: p.accent,
+        inactiveTrackColor: p.border,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? p.onAccent : p.textMuted),
+        trackColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? p.accent : p.surface),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.accent),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: p.surface,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: p.border),
         ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.transparent,
-          foregroundColor: AuroraColors.textPrimary,
-          elevation: 0,
-          centerTitle: true,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: p.accent, width: 1.5),
         ),
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: Colors.transparent,
-          selectedItemColor: AuroraColors.tabActive,
-          unselectedItemColor: AuroraColors.tabInactive,
-          type: BottomNavigationBarType.fixed,
-        ),
-        cardTheme: CardThemeData(
-          color: AuroraColors.surface.withOpacity(0.7),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(
-              color: const Color(0xFF252E27).withOpacity(0.6),
-              width: 0.5,
-            ),
-          ),
-          elevation: 0,
-        ),
-        listTileTheme: const ListTileThemeData(
-          textColor: AuroraColors.textPrimary,
-          iconColor: AuroraColors.auroraTeal,
-        ),
-        textTheme: const TextTheme(
-          headlineLarge: TextStyle(
-              color: AuroraColors.textPrimary,
-              fontWeight: FontWeight.bold,
-              letterSpacing: -0.5),
-          headlineMedium: TextStyle(
-              color: AuroraColors.textPrimary,
-              fontWeight: FontWeight.bold,
-              letterSpacing: -0.5),
-          headlineSmall: TextStyle(
-              color: AuroraColors.textPrimary, fontWeight: FontWeight.w600),
-          titleLarge: TextStyle(
-              color: AuroraColors.textPrimary, fontWeight: FontWeight.w600),
-          titleMedium: TextStyle(color: AuroraColors.textPrimary),
-          titleSmall: TextStyle(color: AuroraColors.textSecondary),
-          bodyLarge: TextStyle(color: AuroraColors.textPrimary),
-          bodyMedium: TextStyle(color: AuroraColors.textSecondary),
-          bodySmall: TextStyle(color: AuroraColors.textTertiary),
-          labelLarge: TextStyle(
-              color: AuroraColors.textPrimary, fontWeight: FontWeight.w600),
-          labelMedium: TextStyle(color: AuroraColors.textSecondary),
-          labelSmall: TextStyle(color: AuroraColors.textTertiary),
-        ),
-        sliderTheme: const SliderThemeData(
-          activeTrackColor: AuroraColors.auroraTeal,
-          thumbColor: AuroraColors.auroraTeal,
-          inactiveTrackColor: AuroraColors.surface,
-        ),
-        switchTheme: SwitchThemeData(
-          thumbColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) {
-              return AuroraColors.auroraTeal;
-            }
-            return AuroraColors.textTertiary;
-          }),
-          trackColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) {
-              return AuroraColors.auroraTeal.withOpacity(0.3);
-            }
-            return AuroraColors.surface;
-          }),
-        ),
-        progressIndicatorTheme: const ProgressIndicatorThemeData(
-          color: AuroraColors.auroraTeal,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: AuroraColors.surface.withOpacity(0.5),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide.none,
-          ),
-          hintStyle: const TextStyle(color: AuroraColors.textTertiary),
-        ),
-        dividerTheme: DividerThemeData(
-          color: const Color(0xFF252E27).withOpacity(0.6),
-        ),
-        dialogTheme: DialogThemeData(
-          backgroundColor: AuroraColors.surfaceElevated,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        snackBarTheme: const SnackBarThemeData(
-          backgroundColor: AuroraColors.surfaceElevated,
-          contentTextStyle: TextStyle(color: AuroraColors.textPrimary),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        hintStyle: ink(p.textMuted),
+      ),
+      dividerTheme: DividerThemeData(color: p.border),
+      dialogTheme: DialogThemeData(backgroundColor: p.surface, shape: card),
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: p.surface),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: p.text,
+        contentTextStyle: ink(p.background),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
 }

@@ -72,7 +72,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
     );
     setState(() => _reviewDirty = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Review saved'),
         backgroundColor: AuroraColors.surfaceElevated,
         behavior: SnackBarBehavior.floating,
@@ -114,22 +114,6 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
       initialDate: initial ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime.now().add(const Duration(days: 365)),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: AuroraColors.auroraTeal,
-              onPrimary: Colors.white,
-              surface: AuroraColors.surfaceElevated,
-              onSurface: AuroraColors.textPrimary,
-            ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: AuroraColors.surfaceElevated,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked == null) return;
     if (isStart) {
@@ -160,7 +144,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Add Reading Note',
+        title: Text('Add Reading Note',
             style: TextStyle(color: AuroraColors.textPrimary)),
         content: SingleChildScrollView(
           child: Column(
@@ -169,10 +153,10 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               TextField(
                 controller: noteController,
                 maxLines: 4,
-                style: const TextStyle(color: AuroraColors.textPrimary),
+                style: TextStyle(color: AuroraColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Your thoughts...',
-                  hintStyle: const TextStyle(color: AuroraColors.textTertiary),
+                  hintStyle: TextStyle(color: AuroraColors.textTertiary),
                   filled: true,
                   fillColor: AuroraColors.surface.withOpacity(0.5),
                   border: OutlineInputBorder(
@@ -188,10 +172,10 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                     child: TextField(
                       controller: chapterController,
                       keyboardType: TextInputType.number,
-                      style: const TextStyle(color: AuroraColors.textPrimary),
+                      style: TextStyle(color: AuroraColors.textPrimary),
                       decoration: InputDecoration(
                         labelText: 'Chapter',
-                        labelStyle: const TextStyle(color: AuroraColors.textSecondary),
+                        labelStyle: TextStyle(color: AuroraColors.textSecondary),
                         filled: true,
                         fillColor: AuroraColors.surface.withOpacity(0.5),
                         border: OutlineInputBorder(
@@ -206,10 +190,10 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                     child: TextField(
                       controller: progressController,
                       keyboardType: TextInputType.number,
-                      style: const TextStyle(color: AuroraColors.textPrimary),
+                      style: TextStyle(color: AuroraColors.textPrimary),
                       decoration: InputDecoration(
                         labelText: 'Progress %',
-                        labelStyle: const TextStyle(color: AuroraColors.textSecondary),
+                        labelStyle: TextStyle(color: AuroraColors.textSecondary),
                         filled: true,
                         fillColor: AuroraColors.surface.withOpacity(0.5),
                         border: OutlineInputBorder(
@@ -227,7 +211,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel',
+            child: Text('Cancel',
                 style: TextStyle(color: AuroraColors.textSecondary)),
           ),
           TextButton(
@@ -249,7 +233,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               );
               Navigator.of(ctx).pop();
             },
-            child: const Text('Add',
+            child: Text('Add',
                 style: TextStyle(color: AuroraColors.auroraTeal)),
           ),
         ],
@@ -274,7 +258,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Save Quote',
+        title: Text('Save Quote',
             style: TextStyle(color: AuroraColors.textPrimary)),
         content: SingleChildScrollView(
           child: Column(
@@ -283,10 +267,10 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               TextField(
                 controller: quoteController,
                 maxLines: 4,
-                style: const TextStyle(color: AuroraColors.textPrimary),
+                style: TextStyle(color: AuroraColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Enter the quote...',
-                  hintStyle: const TextStyle(color: AuroraColors.textTertiary),
+                  hintStyle: TextStyle(color: AuroraColors.textTertiary),
                   filled: true,
                   fillColor: AuroraColors.surface.withOpacity(0.5),
                   border: OutlineInputBorder(
@@ -299,10 +283,10 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               TextField(
                 controller: noteController,
                 maxLines: 2,
-                style: const TextStyle(color: AuroraColors.textPrimary),
+                style: TextStyle(color: AuroraColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Note (optional)',
-                  hintStyle: const TextStyle(color: AuroraColors.textTertiary),
+                  hintStyle: TextStyle(color: AuroraColors.textTertiary),
                   filled: true,
                   fillColor: AuroraColors.surface.withOpacity(0.5),
                   border: OutlineInputBorder(
@@ -318,10 +302,10 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                     child: TextField(
                       controller: chapterController,
                       keyboardType: TextInputType.number,
-                      style: const TextStyle(color: AuroraColors.textPrimary),
+                      style: TextStyle(color: AuroraColors.textPrimary),
                       decoration: InputDecoration(
                         labelText: 'Chapter',
-                        labelStyle: const TextStyle(color: AuroraColors.textSecondary),
+                        labelStyle: TextStyle(color: AuroraColors.textSecondary),
                         filled: true,
                         fillColor: AuroraColors.surface.withOpacity(0.5),
                         border: OutlineInputBorder(
@@ -335,10 +319,10 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                   Expanded(
                     child: TextField(
                       controller: pageRefController,
-                      style: const TextStyle(color: AuroraColors.textPrimary),
+                      style: TextStyle(color: AuroraColors.textPrimary),
                       decoration: InputDecoration(
                         labelText: 'Page (opt)',
-                        labelStyle: const TextStyle(color: AuroraColors.textSecondary),
+                        labelStyle: TextStyle(color: AuroraColors.textSecondary),
                         filled: true,
                         fillColor: AuroraColors.surface.withOpacity(0.5),
                         border: OutlineInputBorder(
@@ -356,7 +340,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel',
+            child: Text('Cancel',
                 style: TextStyle(color: AuroraColors.textSecondary)),
           ),
           TextButton(
@@ -379,7 +363,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               );
               Navigator.of(ctx).pop();
             },
-            child: const Text('Save',
+            child: Text('Save',
                 style: TextStyle(color: AuroraColors.auroraTeal)),
           ),
         ],
@@ -402,19 +386,19 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Series Info',
+        title: Text('Series Info',
             style: TextStyle(color: AuroraColors.textPrimary)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
-              style: const TextStyle(color: AuroraColors.textPrimary),
+              style: TextStyle(color: AuroraColors.textPrimary),
               decoration: InputDecoration(
                 labelText: 'Series Name',
                 hintText: 'e.g., The Lord of the Rings',
-                labelStyle: const TextStyle(color: AuroraColors.textSecondary),
-                hintStyle: const TextStyle(color: AuroraColors.textTertiary),
+                labelStyle: TextStyle(color: AuroraColors.textSecondary),
+                hintStyle: TextStyle(color: AuroraColors.textTertiary),
                 filled: true,
                 fillColor: AuroraColors.surface.withOpacity(0.5),
                 border: OutlineInputBorder(
@@ -427,12 +411,12 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
             TextField(
               controller: posController,
               keyboardType: TextInputType.number,
-              style: const TextStyle(color: AuroraColors.textPrimary),
+              style: TextStyle(color: AuroraColors.textPrimary),
               decoration: InputDecoration(
                 labelText: 'Book # in Series',
                 hintText: 'e.g., 1',
-                labelStyle: const TextStyle(color: AuroraColors.textSecondary),
-                hintStyle: const TextStyle(color: AuroraColors.textTertiary),
+                labelStyle: TextStyle(color: AuroraColors.textSecondary),
+                hintStyle: TextStyle(color: AuroraColors.textTertiary),
                 filled: true,
                 fillColor: AuroraColors.surface.withOpacity(0.5),
                 border: OutlineInputBorder(
@@ -453,12 +437,12 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               );
               Navigator.of(ctx).pop();
             },
-            child: const Text('Clear',
+            child: Text('Clear',
                 style: TextStyle(color: AuroraColors.textTertiary)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel',
+            child: Text('Cancel',
                 style: TextStyle(color: AuroraColors.textSecondary)),
           ),
           TextButton(
@@ -472,7 +456,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               );
               Navigator.of(ctx).pop();
             },
-            child: const Text('Save',
+            child: Text('Save',
                 style: TextStyle(color: AuroraColors.auroraTeal)),
           ),
         ],
@@ -486,18 +470,18 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Start Re-read',
+        title: Text('Start Re-read',
             style: TextStyle(color: AuroraColors.textPrimary)),
         content: Text(
           'This will archive your current reading data (rating, review, moods, progress) '
           'and start a fresh read of "${book.title}".\n\n'
           'Your previous read data will be saved in the read history.',
-          style: const TextStyle(color: AuroraColors.textSecondary),
+          style: TextStyle(color: AuroraColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel',
+            child: Text('Cancel',
                 style: TextStyle(color: AuroraColors.textSecondary)),
           ),
           TextButton(
@@ -505,14 +489,14 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               ref.read(bookRepositoryProvider.notifier).archiveCurrentRead(widget.bookId);
               Navigator.of(ctx).pop();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
+                SnackBar(
                   content: Text('Previous read archived. Starting fresh!'),
                   backgroundColor: AuroraColors.surfaceElevated,
                   behavior: SnackBarBehavior.floating,
                 ),
               );
             },
-            child: const Text('Archive & Restart',
+            child: Text('Archive & Restart',
                 style: TextStyle(color: AuroraColors.auroraTeal)),
           ),
         ],
@@ -526,16 +510,16 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Delete Book',
+        title: Text('Delete Book',
             style: TextStyle(color: AuroraColors.textPrimary)),
         content: Text(
           'Remove "${book.title}" from your library? This cannot be undone.',
-          style: const TextStyle(color: AuroraColors.textSecondary),
+          style: TextStyle(color: AuroraColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel',
+            child: Text('Cancel',
                 style: TextStyle(color: AuroraColors.textSecondary)),
           ),
           TextButton(
@@ -544,7 +528,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               Navigator.of(ctx).pop();
               if (context.mounted) context.pop();
             },
-            child: const Text('Delete',
+            child: Text('Delete',
                 style: TextStyle(color: AuroraColors.auroraWarm)),
           ),
         ],
@@ -566,7 +550,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Book not found',
+              Text('Book not found',
                   style: TextStyle(color: AuroraColors.textPrimary, fontSize: 18)),
               const SizedBox(height: 16),
               AuroraButton(
@@ -692,7 +676,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back_rounded,
+            icon: Icon(Icons.arrow_back_rounded,
                 color: AuroraColors.textPrimary),
             onPressed: () => context.pop(),
           ),
@@ -702,7 +686,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               book.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -710,7 +694,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
             ),
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded,
+            icon: Icon(Icons.more_vert_rounded,
                 color: AuroraColors.textSecondary),
             color: AuroraColors.surfaceElevated,
             shape: RoundedRectangleBorder(
@@ -722,7 +706,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
             },
             itemBuilder: (_) => [
               if (book.readingStatus == ReadingStatus.read)
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'reread',
                   child: Row(
                     children: [
@@ -734,7 +718,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                     ],
                   ),
                 ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'export',
                 child: Row(
                   children: [
@@ -746,7 +730,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'delete',
                 child: Row(
                   children: [
@@ -823,7 +807,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                 book.title,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.textPrimary,
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
@@ -832,7 +816,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               const SizedBox(height: 4),
               Text(
                 book.author,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.textSecondary,
                   fontSize: 15,
                 ),
@@ -895,7 +879,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                       border: isActive
                           ? null
                           : Border.all(
-                              color: const Color(0xFF252E27),
+                              color: AuroraColors.border,
                               width: 0.5,
                             ),
                     ),
@@ -903,7 +887,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                       status.label,
                       style: TextStyle(
                         color: isActive
-                            ? const Color(0xFFF0E8D8)
+                            ? AuroraColors.onAccent
                             : AuroraColors.textSecondary,
                         fontWeight: FontWeight.w500,
                         fontSize: 14,
@@ -946,7 +930,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               Text(
                 book.rating!.toStringAsFixed(
                     book.rating! == book.rating!.roundToDouble() ? 1 : 2),
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.manuscriptGold,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -992,7 +976,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                   border: Border.all(
                     color: selected
                         ? AuroraColors.auroraTeal.withOpacity(0.5)
-                        : const Color(0xFF252E27),
+                        : AuroraColors.border,
                     width: 0.5,
                   ),
                 ),
@@ -1095,7 +1079,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                     color: AuroraColors.surface.withOpacity(0.7),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: const Color(0xFF252E27),
+                      color: AuroraColors.border,
                       width: 0.5,
                     ),
                   ),
@@ -1104,7 +1088,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                     children: [
                       Text(
                         tag,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textSecondary,
                           fontSize: 13,
                         ),
@@ -1112,7 +1096,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                       const SizedBox(width: 6),
                       GestureDetector(
                         onTap: () => _removeTag(tag),
-                        child: const Icon(Icons.close_rounded,
+                        child: Icon(Icons.close_rounded,
                             color: AuroraColors.textTertiary, size: 14),
                       ),
                     ],
@@ -1129,14 +1113,14 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                   color: AuroraColors.surface.withOpacity(0.5),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: const Color(0xFF252E27),
+                    color: AuroraColors.border,
                     width: 0.5,
                   ),
                 ),
                 child: TextField(
                   controller: _tagController,
-                  style: const TextStyle(color: AuroraColors.textPrimary),
-                  decoration: const InputDecoration(
+                  style: TextStyle(color: AuroraColors.textPrimary),
+                  decoration: InputDecoration(
                     hintText: 'Add a tag...',
                     hintStyle: TextStyle(color: AuroraColors.textTertiary),
                     border: InputBorder.none,
@@ -1160,7 +1144,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                     width: 0.5,
                   ),
                 ),
-                child: const Icon(Icons.add_rounded,
+                child: Icon(Icons.add_rounded,
                     color: AuroraColors.auroraTeal, size: 20),
               ),
             ),
@@ -1187,9 +1171,9 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               TextField(
                 controller: _reviewController,
                 maxLines: 5,
-                style: const TextStyle(
+                style: TextStyle(
                     color: AuroraColors.textPrimary, fontSize: 14),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Write your review...',
                   hintStyle: TextStyle(color: AuroraColors.textTertiary),
                   border: InputBorder.none,
@@ -1217,7 +1201,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                         const SizedBox(width: 6),
                         Text(
                           _reviewPrivate ? 'Private' : 'Public',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textTertiary,
                             fontSize: 13,
                           ),
@@ -1267,7 +1251,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                   color: AuroraColors.auroraTeal.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.add_rounded,
+                child: Icon(Icons.add_rounded,
                     color: AuroraColors.auroraTeal, size: 18),
               ),
             ),
@@ -1275,7 +1259,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
         ),
         const SizedBox(height: 10),
         if (notes.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'No reading notes yet.',
@@ -1297,7 +1281,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                   children: [
                     Text(
                       note.note,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textPrimary,
                         fontSize: 14,
                       ),
@@ -1313,7 +1297,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                             chapterLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textTertiary,
                               fontSize: 12,
                             ),
@@ -1322,7 +1306,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                         const SizedBox(width: 8),
                         Text(
                           '${note.progressPercent.toStringAsFixed(0)}%',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textTertiary,
                             fontSize: 12,
                           ),
@@ -1330,7 +1314,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                         const SizedBox(width: 8),
                         Text(
                           dateFmt.format(note.dateCreated),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textTertiary,
                             fontSize: 12,
                           ),
@@ -1338,7 +1322,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                         const SizedBox(width: 8),
                         GestureDetector(
                           onTap: () => _deleteNote(note.id),
-                          child: const Icon(Icons.delete_outline_rounded,
+                          child: Icon(Icons.delete_outline_rounded,
                               color: AuroraColors.textTertiary, size: 16),
                         ),
                       ],
@@ -1366,7 +1350,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
         _sectionHeader('Highlights'),
         const SizedBox(height: 10),
         if (highlights.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'No highlights yet.',
@@ -1405,7 +1389,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                             h.highlightedText,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textPrimary,
                               fontSize: 14,
                               fontStyle: FontStyle.italic,
@@ -1419,7 +1403,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                                   chapterLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AuroraColors.textTertiary,
                                     fontSize: 12,
                                   ),
@@ -1428,7 +1412,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                               const SizedBox(width: 8),
                               Text(
                                 dateFmt.format(h.dateCreated),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AuroraColors.textTertiary,
                                   fontSize: 12,
                                 ),
@@ -1515,7 +1499,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
         ),
         const SizedBox(height: 10),
         if (book.seriesName == null)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'Not part of a series.',
@@ -1534,7 +1518,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                     color: AuroraColors.auroraPurple.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.collections_bookmark_rounded,
+                  child: Icon(Icons.collections_bookmark_rounded,
                       color: AuroraColors.auroraPurple, size: 20),
                 ),
                 const SizedBox(width: 12),
@@ -1544,7 +1528,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                     children: [
                       Text(
                         book.seriesName!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
@@ -1553,7 +1537,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                       if (book.seriesPosition != null)
                         Text(
                           'Book ${book.seriesPosition}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textSecondary,
                             fontSize: 13,
                           ),
@@ -1592,7 +1576,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                 ),
                 child: Text(
                   '${quotes.length}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.manuscriptGold,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -1608,7 +1592,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                   color: AuroraColors.auroraTeal.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.add_rounded,
+                child: Icon(Icons.add_rounded,
                     color: AuroraColors.auroraTeal, size: 18),
               ),
             ),
@@ -1616,7 +1600,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
         ),
         const SizedBox(height: 10),
         if (quotes.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'No saved quotes yet.',
@@ -1647,7 +1631,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                         Expanded(
                           child: Text(
                             q.text,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textPrimary,
                               fontSize: 14,
                               fontStyle: FontStyle.italic,
@@ -1661,7 +1645,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                       const SizedBox(height: 8),
                       Text(
                         q.note,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textSecondary,
                           fontSize: 13,
                         ),
@@ -1672,7 +1656,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                       children: [
                         Text(
                           'Ch. ${q.chapterIndex + 1}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textTertiary,
                             fontSize: 12,
                           ),
@@ -1681,7 +1665,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                           const SizedBox(width: 8),
                           Text(
                             'p. ${q.pageRef}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textTertiary,
                               fontSize: 12,
                             ),
@@ -1690,7 +1674,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                         const Spacer(),
                         Text(
                           dateFmt.format(q.dateCreated),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textTertiary,
                             fontSize: 12,
                           ),
@@ -1698,7 +1682,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                         const SizedBox(width: 8),
                         GestureDetector(
                           onTap: () => _deleteQuote(q.id),
-                          child: const Icon(Icons.delete_outline_rounded,
+                          child: Icon(Icons.delete_outline_rounded,
                               color: AuroraColors.textTertiary, size: 16),
                         ),
                       ],
@@ -1745,7 +1729,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                         ),
                         child: Text(
                           'Read #${entry.readNumber}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.auroraPurple,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -1757,12 +1741,12 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.star_rounded,
+                            Icon(Icons.star_rounded,
                                 color: AuroraColors.manuscriptGold, size: 16),
                             const SizedBox(width: 2),
                             Text(
                               entry.rating!.toStringAsFixed(1),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AuroraColors.manuscriptGold,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -1776,19 +1760,19 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                   Row(
                     children: [
                       if (entry.startDate != null) ...[
-                        const Icon(Icons.play_arrow_rounded,
+                        Icon(Icons.play_arrow_rounded,
                             color: AuroraColors.textTertiary, size: 14),
                         const SizedBox(width: 4),
                         Text(
                           dateFmt.format(entry.startDate!),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textTertiary,
                             fontSize: 12,
                           ),
                         ),
                       ],
                       if (entry.startDate != null && entry.finishDate != null)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.symmetric(horizontal: 8),
                           child: Text(' — ',
                               style: TextStyle(
@@ -1796,12 +1780,12 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                                   fontSize: 12)),
                         ),
                       if (entry.finishDate != null) ...[
-                        const Icon(Icons.check_circle_outline_rounded,
+                        Icon(Icons.check_circle_outline_rounded,
                             color: AuroraColors.textTertiary, size: 14),
                         const SizedBox(width: 4),
                         Text(
                           dateFmt.format(entry.finishDate!),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textTertiary,
                             fontSize: 12,
                           ),
@@ -1815,9 +1799,9 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                       spacing: 6,
                       children: entry.moods.map((m) => Text(
                         m,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textSecondary,
-                          fontSize: 11,
+                          fontSize: 13,
                         ),
                       )).toList(),
                     ),
@@ -1828,7 +1812,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                       entry.review,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textSecondary,
                         fontSize: 13,
                       ),
@@ -1880,7 +1864,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
   Widget _sectionHeader(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         color: AuroraColors.textPrimary,
         fontSize: 16,
         fontWeight: FontWeight.w600,
@@ -1889,27 +1873,11 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
   }
 
   Widget _buildSectionDivider() {
-    return Divider(color: const Color(0xFF252E27).withOpacity(0.6));
+    return Divider(color: AuroraColors.border.withOpacity(0.6));
   }
 
-  static Color _highlightColorFromName(String name) {
-    switch (name) {
-      case 'auroraTeal':
-        return AuroraColors.auroraTeal;
-      case 'auroraGreen':
-        return AuroraColors.auroraGreen;
-      case 'auroraBlue':
-        return AuroraColors.auroraBlue;
-      case 'auroraPurple':
-        return AuroraColors.auroraPurple;
-      case 'auroraPink':
-        return AuroraColors.auroraPink;
-      case 'auroraWarm':
-        return AuroraColors.auroraWarm;
-      default:
-        return AuroraColors.auroraTeal;
-    }
-  }
+  static Color _highlightColorFromName(String name) =>
+      RavnoryTokens.highlights[name] ?? RavnoryTokens.highlightOchre;
 }
 
 // =============================================================================
@@ -1965,11 +1933,11 @@ class _QuarterStar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (fillFraction <= 0) {
-      return const Icon(Icons.star_border_rounded,
+      return Icon(Icons.star_border_rounded,
           color: AuroraColors.textTertiary, size: 28);
     }
     if (fillFraction >= 1) {
-      return const Icon(Icons.star_rounded,
+      return Icon(Icons.star_rounded,
           color: AuroraColors.manuscriptGold, size: 28);
     }
 
@@ -1978,7 +1946,7 @@ class _QuarterStar extends StatelessWidget {
       blendMode: BlendMode.srcATop,
       shaderCallback: (bounds) {
         return LinearGradient(
-          colors: const [
+          colors: [
             AuroraColors.manuscriptGold,
             AuroraColors.manuscriptGold,
             Colors.transparent,
@@ -1992,7 +1960,7 @@ class _QuarterStar extends StatelessWidget {
           ],
         ).createShader(bounds);
       },
-      child: const Icon(Icons.star_rounded,
+      child: Icon(Icons.star_rounded,
           color: AuroraColors.textTertiary, size: 28),
     );
   }
@@ -2017,7 +1985,7 @@ class _InfoBadge extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textTertiary,
             fontSize: 12,
           ),
@@ -2051,7 +2019,7 @@ class _DateCard extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textTertiary,
                 fontSize: 12,
               ),
@@ -2059,7 +2027,7 @@ class _DateCard extends StatelessWidget {
             const SizedBox(height: 4),
             Row(
               children: [
-                const Icon(Icons.calendar_today_rounded,
+                Icon(Icons.calendar_today_rounded,
                     color: AuroraColors.textSecondary, size: 16),
                 const SizedBox(width: 6),
                 Expanded(

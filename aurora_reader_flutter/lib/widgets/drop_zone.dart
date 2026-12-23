@@ -51,7 +51,7 @@ class _DropZoneState extends State<DropZone> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         'Drop ebook files here',
                         style: TextStyle(
                           color: AuroraColors.textPrimary,
@@ -60,7 +60,7 @@ class _DropZoneState extends State<DropZone> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'EPUB, PDF, TXT and more',
                         style: TextStyle(
                           color: AuroraColors.textSecondary,

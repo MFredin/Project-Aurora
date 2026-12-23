@@ -86,11 +86,11 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
                     child: Text(
-                      'Knowledge',
-                      style: TextStyle(
+                      'Memory',
+                      style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                         color: AuroraColors.textPrimary,
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
@@ -142,11 +142,11 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                 color: AuroraColors.auroraTeal.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.hub_outlined,
+              child: Icon(Icons.hub_outlined,
                   color: AuroraColors.auroraTeal, size: 40),
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Your knowledge archive is empty',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -156,7 +156,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'As you read and highlight, your personal knowledge archive grows here — moods, vocabulary, and your best passages.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -196,10 +196,10 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
             children: [
               Row(
                 children: [
-                  const Icon(Icons.mood_rounded,
+                  Icon(Icons.mood_rounded,
                       color: AuroraColors.auroraTeal, size: 20),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'Reading Moods',
                     style: TextStyle(
                       color: AuroraColors.textPrimary,
@@ -210,7 +210,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                   const Spacer(),
                   Text(
                     '$totalTagged books tagged',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.textTertiary,
                       fontSize: 12,
                     ),
@@ -219,7 +219,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
               ),
               const SizedBox(height: 14),
               if (!hasMoods)
-                const Text(
+                Text(
                   'Open a book\'s detail page and add mood tags to see your reading personality here.',
                   style: TextStyle(
                       color: AuroraColors.textSecondary,
@@ -258,7 +258,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                           const SizedBox(width: 4),
                           Text('${e.value}',
                               style: TextStyle(
-                                  color: color.withOpacity(0.7), fontSize: 11)),
+                                  color: color.withOpacity(0.7), fontSize: 13)),
                         ],
                       ),
                     );
@@ -275,7 +275,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                         SizedBox(
                           width: 90,
                           child: Text(e.key,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   color: AuroraColors.textSecondary,
                                   fontSize: 12)),
                         ),
@@ -292,8 +292,8 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                         ),
                         const SizedBox(width: 8),
                         Text('${e.value}',
-                            style: const TextStyle(
-                                color: AuroraColors.textTertiary, fontSize: 11)),
+                            style: TextStyle(
+                                color: AuroraColors.textTertiary, fontSize: 13)),
                       ],
                     ),
                   );
@@ -310,7 +310,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(Icons.label_outline_rounded,
                         color: AuroraColors.manuscriptGold, size: 20),
@@ -344,7 +344,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(e.key,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   color: AuroraColors.manuscriptGold,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500)),
@@ -353,7 +353,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                               style: TextStyle(
                                   color: AuroraColors.manuscriptGold
                                       .withOpacity(0.6),
-                                  fontSize: 11)),
+                                  fontSize: 13)),
                         ],
                       ),
                     );
@@ -376,20 +376,20 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                   color: AuroraColors.auroraTeal.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
+                child: Text(
                   'Coming Soon',
                   style: TextStyle(
                     color: AuroraColors.auroraTeal,
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
               const SizedBox(height: 12),
-              const Icon(Icons.hub_rounded,
+              Icon(Icons.hub_rounded,
                   color: AuroraColors.auroraTeal, size: 36),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Reading Intelligence',
                 style: TextStyle(
                   color: AuroraColors.textPrimary,
@@ -398,7 +398,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'AI-powered theme extraction, cross-book concept linking, and a visual knowledge graph are coming in a future update.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -422,10 +422,10 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.spellcheck_rounded,
+              Icon(Icons.spellcheck_rounded,
                   color: AuroraColors.auroraTeal, size: 48),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'No vocabulary yet',
                 style: TextStyle(
                   color: AuroraColors.textPrimary,
@@ -434,7 +434,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Words you look up while reading will appear here for review and mastery.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -471,7 +471,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                 children: [
                   Text(
                     word.word,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.auroraTeal,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -487,13 +487,13 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                     ),
                     child: Text(
                       word.bookTitle,
-                      style: const TextStyle(
-                          color: AuroraColors.textTertiary, fontSize: 11),
+                      style: TextStyle(
+                          color: AuroraColors.textTertiary, fontSize: 13),
                     ),
                   ),
                   if (word.mastered) ...[
                     const SizedBox(width: 6),
-                    const Icon(Icons.check_circle_rounded,
+                    Icon(Icons.check_circle_rounded,
                         color: AuroraColors.auroraGreen, size: 16),
                   ],
                 ],
@@ -501,7 +501,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
               const SizedBox(height: 6),
               Text(
                 word.definition,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.textSecondary,
                   fontSize: 14,
                   height: 1.4,
@@ -511,7 +511,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                 const SizedBox(height: 6),
                 Text(
                   '"${word.context}"',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
                     fontSize: 12,
                     fontStyle: FontStyle.italic,
@@ -535,10 +535,10 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.highlight_rounded,
+              Icon(Icons.highlight_rounded,
                   color: AuroraColors.manuscriptGold, size: 48),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'No highlights yet',
                 style: TextStyle(
                   color: AuroraColors.textPrimary,
@@ -547,7 +547,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Passages you highlight while reading will appear here — a living anthology of your best finds.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -589,7 +589,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                   Expanded(
                     child: Text(
                       '"${h.highlightedText}"',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textPrimary,
                         fontSize: 15,
                         fontStyle: FontStyle.italic,
@@ -605,7 +605,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                   padding: const EdgeInsets.only(left: 15),
                   child: Text(
                     h.note,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.textSecondary,
                       fontSize: 13,
                       height: 1.4,
@@ -616,21 +616,21 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
               const SizedBox(height: 10),
               Row(
                 children: [
-                  const Icon(Icons.menu_book_rounded,
+                  Icon(Icons.menu_book_rounded,
                       color: AuroraColors.textTertiary, size: 14),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       entry.book.title,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AuroraColors.textTertiary, fontSize: 12),
                     ),
                   ),
                   Text(
                     _formatDate(h.dateCreated),
-                    style: const TextStyle(
-                        color: AuroraColors.textTertiary, fontSize: 11),
+                    style: TextStyle(
+                        color: AuroraColors.textTertiary, fontSize: 13),
                   ),
                 ],
               ),

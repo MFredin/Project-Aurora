@@ -54,23 +54,23 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
-        title: const Text(
+        title: Text(
           'Disconnect Google Drive?',
           style: TextStyle(color: AuroraColors.textPrimary, fontSize: 16),
         ),
-        content: const Text(
+        content: Text(
           'Your imported books will remain in your library.',
           style: TextStyle(color: AuroraColors.textSecondary, fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel',
+            child: Text('Cancel',
                 style: TextStyle(color: AuroraColors.textSecondary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Disconnect',
+            child: Text('Disconnect',
                 style: TextStyle(color: AuroraColors.auroraWarm)),
           ),
         ],
@@ -114,16 +114,16 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  const Text(
-                    'Cloud',
-                    style: TextStyle(
+                  Text(
+                    'Import',
+                    style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                       color: AuroraColors.textPrimary,
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Import books from cloud storage',
                     style: TextStyle(
                       color: AuroraColors.textSecondary,
@@ -145,13 +145,13 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.warning_amber_rounded,
+                          Icon(Icons.warning_amber_rounded,
                               color: AuroraColors.auroraWarm, size: 18),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               _error!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AuroraColors.auroraWarm,
                                 fontSize: 13,
                               ),
@@ -159,7 +159,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                           ),
                           GestureDetector(
                             onTap: () => setState(() => _error = null),
-                            child: const Icon(Icons.close_rounded,
+                            child: Icon(Icons.close_rounded,
                                 color: AuroraColors.auroraWarm, size: 16),
                           ),
                         ],
@@ -168,7 +168,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                     const SizedBox(height: 16),
                   ],
 
-                  const Text(
+                  Text(
                     'CLOUD STORAGE',
                     style: TextStyle(
                       color: AuroraColors.textTertiary,
@@ -190,7 +190,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                     connected: false,
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
                             'Dropbox integration coming in a future update.',
                             style: TextStyle(color: AuroraColors.textPrimary),
@@ -204,7 +204,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                   const SizedBox(height: 24),
 
                   if (_driveConnected) ...[
-                    const Text(
+                    Text(
                       'IMPORT',
                       style: TextStyle(
                         color: AuroraColors.textTertiary,
@@ -226,11 +226,11 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                               color: AuroraColors.auroraTeal.withOpacity(0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.file_download_rounded,
+                            child: Icon(Icons.file_download_rounded,
                                 color: AuroraColors.auroraTeal, size: 24),
                           ),
                           const SizedBox(width: 14),
-                          const Expanded(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -252,7 +252,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_right_rounded,
+                          Icon(Icons.chevron_right_rounded,
                               color: AuroraColors.textTertiary, size: 20),
                         ],
                       ),
@@ -260,7 +260,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                     const SizedBox(height: 24),
                   ],
 
-                  const Text(
+                  Text(
                     'ABOUT',
                     style: TextStyle(
                       color: AuroraColors.textTertiary,
@@ -280,7 +280,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                             Icon(Icons.info_outline_rounded,
                                 color: AuroraColors.textTertiary, size: 18),
                             const SizedBox(width: 8),
-                            const Text(
+                            Text(
                               'How it works',
                               style: TextStyle(
                                 color: AuroraColors.textPrimary,
@@ -291,10 +291,10 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Connect your Google Drive to browse and import ebooks directly into your Edda library. '
+                        Text(
+                          'Connect your Google Drive to browse and import ebooks directly into your Ravnory library. '
                           'Files are downloaded and stored locally on your device. '
-                          'Edda only requests read-only access to your Drive.',
+                          'Ravnory only requests read-only access to your Drive.',
                           style: TextStyle(
                             color: AuroraColors.textTertiary,
                             fontSize: 13,
@@ -327,7 +327,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
               color: AuroraColors.auroraGreen.withOpacity(0.15),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.cloud_outlined,
+            child: Icon(Icons.cloud_outlined,
                 color: AuroraColors.auroraGreen, size: 24),
           ),
           const SizedBox(width: 14),
@@ -335,7 +335,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Google Drive',
                   style: TextStyle(
                     color: AuroraColors.textPrimary,
@@ -347,7 +347,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                   _driveConnected
                       ? 'Tap to browse and import ebooks'
                       : 'Import books from Google Drive',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
                     fontSize: 12,
                   ),
@@ -356,7 +356,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
             ),
           ),
           if (_driveConnecting)
-            const SizedBox(
+            SizedBox(
               width: 20,
               height: 20,
               child: CircularProgressIndicator(
@@ -375,7 +375,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                     color: AuroraColors.auroraGreen.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Connected',
                     style: TextStyle(
                       color: AuroraColors.auroraGreen,
@@ -387,7 +387,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                 const SizedBox(width: 4),
                 GestureDetector(
                   onTap: _disconnectGoogleDrive,
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(4),
                     child: Icon(Icons.link_off_rounded,
                         color: AuroraColors.textTertiary, size: 16),
@@ -403,7 +403,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                 color: AuroraColors.surface,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Text(
+              child: Text(
                 'Connect',
                 style: TextStyle(
                   color: AuroraColors.textSecondary,
@@ -446,7 +446,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
               children: [
                 Text(
                   name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -454,7 +454,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                 ),
                 Text(
                   description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
                     fontSize: 12,
                   ),
