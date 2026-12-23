@@ -31,6 +31,7 @@ Future<void> _show(WidgetTester t, List<BookModel> books) async {
   await Hive.box('aurora_reader')
       .put('books', jsonEncode([for (final b in books) b.toJson()]));
   final router = GoRouter(initialLocation: '/library', routes: [
+    GoRoute(path: '/cloud', builder: (_, __) => const Text('services')),
     GoRoute(path: '/library', builder: (_, __) => const LibraryScreen()),
     GoRoute(
         path: '/reader/:id',
@@ -78,6 +79,16 @@ void main() {
     await t.tap(find.text('Title a').first);
     await t.pumpAndSettle();
     expect(find.text('reading a'), findsOneWidget);
+  });
+
+  testWidgets('add offers this device or a connected service', (t) async {
+    await _show(t, [_book('a')]);
+    await t.tap(find.byIcon(Icons.add_rounded));
+    await t.pumpAndSettle();
+    expect(find.text('From this device'), findsOneWidget);
+    await t.tap(find.text('From a connected service'));
+    await t.pumpAndSettle();
+    expect(find.text('services'), findsOneWidget);
   });
 
   testWidgets('a book with no text opens its details, not the reader',

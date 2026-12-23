@@ -7,7 +7,6 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/aurora_theme.dart';
 import '../../core/theme/aurora_widgets.dart';
-import '../../core/layout/responsive.dart';
 import '../../core/data/models.dart';
 import '../../core/data/book_repository.dart';
 import '../../services/parser/book_parser_service.dart';
@@ -117,6 +116,41 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
     if (result == null || result.files.isEmpty) return;
     await _processFiles(result.files);
+  }
+
+  void _chooseImportSource() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AuroraColors.surfaceElevated,
+      constraints: const BoxConstraints(maxWidth: 500),
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            ListTile(
+              leading: const Icon(Icons.folder_open_rounded),
+              title: const Text('From this device'),
+              subtitle: const Text('EPUB, PDF or text files'),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                _importBooks();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.cloud_outlined),
+              title: const Text('From a connected service'),
+              subtitle: const Text('Google Drive; Dropbox coming later'),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                context.push('/cloud');
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _processFiles(List<PlatformFile> files) async {
@@ -283,7 +317,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           const Spacer(),
                           _IconButton(
                             icon: Icons.add_rounded,
-                            onTap: _isImporting ? () {} : _importBooks,
+                            onTap: _isImporting ? () {} : _chooseImportSource,
                           ),
                           const SizedBox(width: 4),
                           _IconButton(
@@ -760,7 +794,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 AuroraButton(
                   label: 'Import Books',
                   icon: Icons.add_rounded,
-                  onPressed: _importBooks,
+                  onPressed: _chooseImportSource,
                 ),
               ],
             ),

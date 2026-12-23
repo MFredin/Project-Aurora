@@ -16,7 +16,6 @@ class AdaptiveShell extends StatelessWidget {
     (icon: Icons.library_books_outlined, activeIcon: Icons.library_books, label: 'Library', path: '/library'),
     (icon: Icons.format_quote_outlined, activeIcon: Icons.format_quote, label: 'Memory', path: '/knowledge'),
     (icon: Icons.insights_outlined, activeIcon: Icons.insights, label: 'Journey', path: '/activity'),
-    (icon: Icons.cloud_outlined, activeIcon: Icons.cloud, label: 'Import', path: '/cloud'),
     (icon: Icons.settings_outlined, activeIcon: Icons.settings, label: 'Settings', path: '/settings'),
   ];
 
@@ -24,8 +23,7 @@ class AdaptiveShell extends StatelessWidget {
     final location = GoRouterState.of(context).uri.toString();
     if (location.startsWith('/knowledge')) return 1;
     if (location.startsWith('/activity')) return 2;
-    if (location.startsWith('/cloud')) return 3;
-    if (location.startsWith('/settings')) return 4;
+    if (location.startsWith('/settings')) return 3;
     return 0;
   }
 

@@ -24,10 +24,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  bool _notifications = true;
-  bool _haptics = true;
-  bool _autoSync = true;
-
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +60,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 padding: EdgeInsets.zero,
                 child: Column(
                   children: [
-                    _divider(),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
@@ -115,38 +110,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       value: ref.watch(darkModeProvider),
                       onChanged: (v) => ref.read(darkModeProvider.notifier).set(v),
                     ),
-                    _divider(),
-                    _buildToggleRow(
-                      icon: Icons.vibration_rounded,
-                      label: 'Haptic Feedback',
-                      value: _haptics,
-                      onChanged: (v) => setState(() => _haptics = v),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Sync section
-              _buildSectionHeader('SYNC & BACKUP'),
-              const SizedBox(height: 8),
-              AuroraCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    _buildToggleRow(
-                      icon: Icons.sync_rounded,
-                      label: 'Auto Sync',
-                      value: _autoSync,
-                      onChanged: (v) => setState(() => _autoSync = v),
-                    ),
-                    _divider(),
-                    _buildToggleRow(
-                      icon: Icons.notifications_rounded,
-                      label: 'Notifications',
-                      value: _notifications,
-                      onChanged: (v) => setState(() => _notifications = v),
-                    ),
                   ],
                 ),
               ),
@@ -160,6 +123,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   children: [
                     _buildNavRow(
+                      icon: Icons.cloud_outlined,
+                      label: 'Connected services',
+                      subtitle: 'Google Drive and Dropbox',
+                      onTap: () => context.push('/cloud'),
+                    ),
+                    _divider(),
+                    _buildNavRow(
                       icon: Icons.file_upload_rounded,
                       label: 'Import from Goodreads/StoryGraph',
                       subtitle: 'Import your reading history',
@@ -171,13 +141,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       label: 'Export Library Data',
                       subtitle: 'Markdown, JSON, CSV, Obsidian, Notion',
                       onTap: () => context.push('/export'),
-                    ),
-                    _divider(),
-                    _buildNavRow(
-                      icon: Icons.delete_outline_rounded,
-                      label: 'Clear Cache',
-                      subtitle: '12.4 MB',
-                      onTap: () {},
                     ),
                     _divider(),
                     _buildNavRow(
