@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/theme/aurora_theme.dart';
 import '../../core/theme/aurora_widgets.dart';
 import '../../services/cloud/google_drive_service.dart';
@@ -107,6 +108,14 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     return AuroraBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          leading: BackButton(
+            onPressed: () =>
+                context.canPop() ? context.pop() : context.go('/library'),
+          ),
+          title: const Text('Connected services'),
+        ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -114,15 +123,6 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  Text(
-                    'Import',
-                    style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
-                      color: AuroraColors.textPrimary,
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
                   Text(
                     'Import books from cloud storage',
                     style: TextStyle(
@@ -304,7 +304,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 100),
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
@@ -469,7 +469,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
               borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
-              connected ? 'Connected' : 'Connect',
+              connected ? 'Connected' : 'Soon',
               style: TextStyle(
                 color: connected
                     ? AuroraColors.auroraGreen

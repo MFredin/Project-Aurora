@@ -92,11 +92,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 const NoTransitionPage(child: KnowledgeScreen()),
           ),
           GoRoute(
-            path: '/cloud',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: CloudScreen()),
-          ),
-          GoRoute(
             path: '/settings',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: SettingsScreen()),
@@ -110,6 +105,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
 
       // Full-screen routes (outside shell)
+      GoRoute(
+        path: '/cloud',
+        builder: (context, state) => const CloudScreen(),
+      ),
       GoRoute(
         path: '/reader/:bookId',
         builder: (context, state) =>
