@@ -295,6 +295,7 @@ class BookRepository extends Notifier<List<BookModel>> {
             note: note,
             colorName: h.colorName,
             chapterIndex: h.chapterIndex,
+            startOffset: h.startOffset,
             dateCreated: h.dateCreated,
           );
         }
@@ -488,8 +489,9 @@ class ReadingSessionStore extends Notifier<List<ReadingSessionModel>> {
         _sessionsKey, jsonEncode(state.map((s) => s.toJson()).toList()));
   }
 
-  void addSession(ReadingSessionModel session) {
-    state = [session, ...state];
+  /// Adds a session, or replaces the one with the same id.
+  void saveSession(ReadingSessionModel session) {
+    state = [session, ...state.where((s) => s.id != session.id)];
     _persist();
   }
 }

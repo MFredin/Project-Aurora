@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hive/hive.dart';
+import '../constants/app_constants.dart';
 import '../../screens/library/library_screen.dart';
 import '../../screens/activity/activity_screen.dart';
 import '../../screens/knowledge/knowledge_screen.dart';
@@ -40,6 +42,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final location = state.matchedLocation;
       final isAuthRoute = location == '/login' || location == '/signup';
       final isOnboarding = location == '/onboarding';
+
+      final seenOnboarding = Hive.box('aurora_reader')
+          .get(AppConstants.onboardingSeenKey, defaultValue: false) as bool;
+      if (!seenOnboarding) return isOnboarding ? null : '/onboarding';
 
       if (!isLoggedIn && !isAuthRoute && !isOnboarding) {
         return '/login';

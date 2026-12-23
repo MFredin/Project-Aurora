@@ -47,6 +47,9 @@ dependencies:
   # Audio
   just_audio: ^0.9.43
 
+  # Text to speech (native; web uses the browser API)
+  flutter_tts: ^4.2.5
+
   # Utilities
   uuid: ^4.5.3
   intl: ^0.19.0

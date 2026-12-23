@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hive/hive.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/layout/responsive.dart';
 import '../../core/theme/aurora_theme.dart';
 import '../../core/theme/aurora_widgets.dart';
@@ -55,6 +57,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ),
   ];
 
+  void _finish() {
+    Hive.box('aurora_reader').put(AppConstants.onboardingSeenKey, true);
+    context.go('/library');
+  }
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -78,7 +85,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: TextButton(
-                    onPressed: () => context.go('/library'),
+                    onPressed: () => _finish(),
                     child: const Text(
                       'Skip',
                       style: TextStyle(
@@ -187,7 +194,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             : null,
                         onPressed: () {
                           if (_currentPage == _pages.length - 1) {
-                            context.go('/library');
+                            _finish();
                           } else {
                             _pageController.nextPage(
                               duration: const Duration(milliseconds: 400),
@@ -200,7 +207,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     const SizedBox(height: 12),
                     if (_currentPage == _pages.length - 1)
                       TextButton(
-                        onPressed: () => context.go('/library'),
+                        onPressed: () => _finish(),
                         child: const Text(
                           'Explore first',
                           style: TextStyle(

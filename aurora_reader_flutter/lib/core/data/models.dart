@@ -450,6 +450,7 @@ class HighlightModel {
   final String note;
   final String colorName;
   final int chapterIndex;
+  final int? startOffset;
   final DateTime dateCreated;
 
   const HighlightModel({
@@ -459,6 +460,7 @@ class HighlightModel {
     this.note = '',
     this.colorName = 'auroraTeal',
     required this.chapterIndex,
+    this.startOffset,
     required this.dateCreated,
   });
 
@@ -469,6 +471,7 @@ class HighlightModel {
         'note': note,
         'colorName': colorName,
         'chapterIndex': chapterIndex,
+        'startOffset': startOffset,
         'dateCreated': dateCreated.toIso8601String(),
       };
 
@@ -480,6 +483,7 @@ class HighlightModel {
         note: json['note'] as String? ?? '',
         colorName: json['colorName'] as String? ?? 'auroraTeal',
         chapterIndex: json['chapterIndex'] as int,
+        startOffset: json['startOffset'] as int?,
         dateCreated: DateTime.parse(json['dateCreated'] as String),
       );
 }
