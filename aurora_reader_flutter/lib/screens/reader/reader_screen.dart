@@ -10,13 +10,18 @@ import '../../core/layout/responsive.dart';
 import '../../core/theme/aurora_theme.dart';
 import '../../core/theme/aurora_widgets.dart';
 import '../../providers/service_providers.dart';
+import '../../services/ai/vocabulary_service.dart';
+import '../../services/dictionary/dictionary_service.dart';
 import 'pdf_view_stub.dart'
     if (dart.library.html) 'pdf_view_web.dart';
 
 class ReaderScreen extends ConsumerStatefulWidget {
   final String bookId;
 
-  const ReaderScreen({super.key, required this.bookId});
+  /// Opens at this highlight, leaving the saved reading position alone.
+  final String? highlightId;
+
+  const ReaderScreen({super.key, required this.bookId, this.highlightId});
 
   @override
   ConsumerState<ReaderScreen> createState() => _ReaderScreenState();
@@ -56,6 +61,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   Color _highlightColor = RavnoryTokens.highlightOchre;
   int _selectionStart = 0;
   int _selectionChapter = 0;
+  String _selectionSentence = '';
+
+  /// Set while visiting a highlight, so the saved position does not move.
+  HighlightModel? _visiting;
 
   // Inks offered when highlighting. Older stored names map to these.
   static const _highlightColors = <String, Color>{
@@ -77,6 +86,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       _currentChapter =
           saved.progress.currentChapter.clamp(0, saved.chapters.length - 1);
       _readingProgress = saved.progress.scrollFraction.clamp(0.0, 1.0);
+      _visiting = saved.highlights
+          .where((h) => h.id == widget.highlightId)
+          .firstOrNull;
+      if (_visiting case final h?) {
+        _currentChapter = h.chapterIndex.clamp(0, saved.chapters.length - 1);
+        final length = saved.chapters[_currentChapter].content.length;
+        _readingProgress =
+            length == 0 ? 0 : ((h.startOffset ?? 0) / length).clamp(0.0, 1.0);
+      }
     }
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
     _stopwatch.start();
@@ -138,6 +156,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   }
 
   void _saveProgress() {
+    if (_visiting != null) return;
     _repo.updateProgress(widget.bookId, _currentChapter, _readingProgress);
   }
 
@@ -158,6 +177,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       final extent = _chapterExtent(_currentChapter);
       if (extent == null) return;
       target = extent.$1 + _readingProgress * extent.$2;
+      // Leave some of the passage before a visited highlight in view.
+      if (_visiting != null) {
+        target -= _scrollController.position.viewportDimension * 0.3;
+      }
     }
     _scrollController.jumpTo(target.clamp(0.0, maxScroll));
   }
@@ -390,6 +413,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               // Bottom toolbar
               if (_showToolbar) _buildBottomToolbar(book),
 
+              if (_visiting != null && (_selectedText ?? '').isEmpty)
+                _buildVisitingBanner(),
+
               // Settings panel
               if (_showSettings) _buildSettingsPanel(),
 
@@ -451,11 +477,89 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             _selectedText = plainText.substring(start, end);
             _selectionStart = start;
             _selectionChapter = chapterIndex;
+            _selectionSentence = _sentenceAround(plainText, start, end);
           });
         } else {
           setState(() => _selectedText = null);
         }
       },
+    );
+  }
+
+  static String _sentenceAround(String text, int start, int end) {
+    final stops = RegExp(r'[.!?\n]');
+    final from = start == 0 ? -1 : text.lastIndexOf(stops, start - 1);
+    final to = text.indexOf(stops, end);
+    return text.substring(from + 1, to < 0 ? text.length : to + 1).trim();
+  }
+
+  /// The selection as a single dictionary word, or null if it is not one.
+  String? get _selectedWord {
+    final word = (_selectedText ?? '')
+        .trim()
+        .replaceAll(RegExp(r'^[^\p{L}]+|[^\p{L}]+$', unicode: true), '');
+    return RegExp(r"^\p{L}[\p{L}'’-]*$", unicode: true).hasMatch(word)
+        ? word
+        : null;
+  }
+
+  void _define(BookModel book, String word) {
+    final sentence = _selectionSentence;
+    final vocabulary = ref.read(vocabularyRepositoryProvider.notifier);
+    final lookup =
+        ref.read(dictionaryServiceProvider).lookup(word).then((entry) {
+      if (entry != null && entry.definitions.isNotEmpty) {
+        vocabulary.addWord(
+          word: entry.word,
+          definition: entry.definitions.first.definition,
+          context: sentence,
+          bookId: book.id,
+          bookTitle: book.title,
+        );
+      }
+      return entry;
+    });
+    setState(() => _selectedText = null);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AuroraColors.surfaceElevated,
+      constraints: const BoxConstraints(maxWidth: 560),
+      builder: (_) => _DefinitionSheet(word: word, lookup: lookup),
+    );
+  }
+
+  Widget _buildVisitingBanner() {
+    return Positioned(
+      left: 16,
+      right: 16,
+      bottom: _showToolbar ? 76 : 12,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: AuroraCard(
+            padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Visiting a highlight. Your place is kept.',
+                    style: TextStyle(
+                        color: AuroraColors.textSecondary, fontSize: 13),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () {
+                    setState(() => _visiting = null);
+                    _updateProgress();
+                    _saveProgress();
+                  },
+                  child: const Text('Read from here'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -974,16 +1078,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               },
               tooltip: 'Highlight',
             ),
-            // Note action
-            IconButton(
-              icon: Icon(Icons.note_add_rounded,
-                  color: AuroraColors.auroraBlue),
-              onPressed: () {
-                // Add note to highlight
-                setState(() => _selectedText = null);
-              },
-              tooltip: 'Add Note',
-            ),
+            if (_selectedWord case final word?)
+              IconButton(
+                icon: Icon(Icons.menu_book_rounded,
+                    color: AuroraColors.textSecondary),
+                onPressed: () => _define(book, word),
+                tooltip: 'Define',
+              ),
             // Copy action
             IconButton(
               icon: Icon(Icons.copy_rounded,
@@ -1136,4 +1237,65 @@ class _ReadingTheme {
   final Color chrome;
 
   const _ReadingTheme(this.bg, this.fg, this.chrome);
+}
+
+class _DefinitionSheet extends StatelessWidget {
+  final String word;
+  final Future<DictionaryEntry?> lookup;
+  const _DefinitionSheet({required this.word, required this.lookup});
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = TextStyle(color: AuroraColors.textSecondary, fontSize: 14);
+    return FutureBuilder<DictionaryEntry?>(
+      future: lookup,
+      builder: (context, snapshot) {
+        final entry = snapshot.data;
+        final waiting = snapshot.connectionState != ConnectionState.done;
+        final found = entry != null && entry.definitions.isNotEmpty;
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  found ? entry.word : word,
+                  style: TextStyle(
+                    fontFamily: RavnoryTokens.fontDisplay,
+                    color: AuroraColors.textPrimary,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (found && entry.phonetic != null)
+                  Text(entry.phonetic!, style: muted),
+                const SizedBox(height: 12),
+                if (waiting)
+                  const LinearProgressIndicator()
+                else if (!found)
+                  Text('No definition found. Check your connection and try again.',
+                      style: muted)
+                else ...[
+                  for (final d in entry.definitions.take(3))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        '${d.partOfSpeech} · ${d.definition}',
+                        style: TextStyle(
+                            color: AuroraColors.textPrimary,
+                            fontSize: 16,
+                            height: 1.4),
+                      ),
+                    ),
+                  Text('Saved to Memory › Vocabulary', style: muted),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

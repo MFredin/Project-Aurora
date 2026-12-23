@@ -113,7 +113,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/reader/:bookId',
         builder: (context, state) =>
-            ReaderScreen(bookId: state.pathParameters['bookId']!),
+            ReaderScreen(
+          bookId: state.pathParameters['bookId']!,
+          highlightId: state.uri.queryParameters['highlight'],
+        ),
       ),
       GoRoute(
         path: '/book/:bookId',

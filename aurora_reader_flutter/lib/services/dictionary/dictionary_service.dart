@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../logging/error_logger.dart';
 
 /// Provides dictionary lookups using the Free Dictionary API.
@@ -61,6 +62,8 @@ class DictionaryService {
     }
   }
 }
+
+final dictionaryServiceProvider = Provider((_) => DictionaryService());
 
 /// A dictionary entry with phonetics and definitions.
 class DictionaryEntry {

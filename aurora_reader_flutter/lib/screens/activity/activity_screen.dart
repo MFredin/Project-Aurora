@@ -83,7 +83,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 ),
               ),
 
-              // --- Year in Review & Daily Review ---
+              // --- Year in Review ---
               SliverToBoxAdapter(
                 child: _buildYearInReviewCard(currentYear),
               ),
@@ -124,6 +124,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               // Recent sessions
               SliverToBoxAdapter(child: _buildRecentSessions(recentSessions)),
 
+              SliverToBoxAdapter(child: _buildMoods(books)),
+
               // Achievement badges
               SliverToBoxAdapter(child: _buildAchievements()),
 
@@ -137,7 +139,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     );
   }
 
-  // ── Year in Review & Daily Review Cards ─────────────────────────────
+  // ── Year in Review Cards ─────────────────────────────
 
   Widget _buildYearInReviewCard(int year) {
     return Padding(
@@ -194,66 +196,6 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                         const SizedBox(height: 2),
                         Text(
                           'Your reading wrapped',
-                          style: TextStyle(
-                            color: AuroraColors.textTertiary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: AuroraColors.textTertiary,
-                    size: 20,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: AuroraCard(
-              onTap: () => context.push('/daily-review'),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AuroraColors.auroraGreen.withOpacity(0.25),
-                          AuroraColors.auroraPurple.withOpacity(0.15),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.highlight_rounded,
-                      size: 22,
-                      color: AuroraColors.manuscriptGold,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Daily Review',
-                          style: TextStyle(
-                            color: AuroraColors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Revisit highlights',
                           style: TextStyle(
                             color: AuroraColors.textTertiary,
                             fontSize: 13,
@@ -1401,6 +1343,45 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     AchievementType.highlighter: AuroraColors.manuscriptGold,
     AchievementType.consistent: AuroraColors.auroraGreen,
   };
+
+  Widget _buildMoods(List<BookModel> books) {
+    final counts = <String, int>{};
+    for (final book in books) {
+      for (final label in [...book.moods, ...book.customTags]) {
+        counts[label] = (counts[label] ?? 0) + 1;
+      }
+    }
+    if (counts.isEmpty) return const SizedBox.shrink();
+    final sorted = counts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      child: AuroraCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Moods and tags',
+              style: TextStyle(
+                color: AuroraColors.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final e in sorted.take(16))
+                  Chip(label: Text('${e.key} · ${e.value}')),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildAchievements() {
     final unlocked = ref.read(bookRepositoryProvider.notifier).getUnlockedAchievements();
