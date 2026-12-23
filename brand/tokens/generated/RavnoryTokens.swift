@@ -14,6 +14,7 @@ enum Ravnory {
         static let onAccent = hex(0xFFF8EC)
         static let border = hex(0xD9CDB4)
         static let ornament = hex(0xB08A3E)
+        static let gold = hex(0x755618)
         static let success = hex(0x46602F)
         static let danger = hex(0x97261F)
     }
@@ -26,6 +27,7 @@ enum Ravnory {
         static let onAccent = hex(0x1A1612)
         static let border = hex(0x453C30)
         static let ornament = hex(0xC7A35A)
+        static let gold = hex(0xD2AE63)
         static let success = hex(0x9DBA7E)
         static let danger = hex(0xF08A80)
     }

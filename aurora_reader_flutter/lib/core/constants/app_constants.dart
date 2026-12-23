@@ -2,7 +2,7 @@
 class AppConstants {
   AppConstants._();
 
-  static const appName = 'Edda';
+  static const appName = 'Ravnory';
   static const appVersion = '4.0.0';
   static const appBuild = 1;
   static const onboardingSeenKey = 'onboarding_seen';

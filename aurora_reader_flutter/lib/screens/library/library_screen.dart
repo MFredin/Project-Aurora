@@ -213,16 +213,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Delete Book',
+        title: Text('Delete Book',
             style: TextStyle(color: AuroraColors.textPrimary)),
         content: Text(
           'Remove "${book.title}" from your library? This cannot be undone.',
-          style: const TextStyle(color: AuroraColors.textSecondary),
+          style: TextStyle(color: AuroraColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel',
+            child: Text('Cancel',
                 style: TextStyle(color: AuroraColors.textSecondary)),
           ),
           TextButton(
@@ -237,7 +237,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 ),
               );
             },
-            child: const Text('Delete',
+            child: Text('Delete',
                 style: TextStyle(color: AuroraColors.auroraWarm)),
           ),
         ],
@@ -271,9 +271,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                       child: Row(
                         children: [
-                          const Text(
+                          Text(
                             'Library',
-                            style: TextStyle(
+                            style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                               color: AuroraColors.textPrimary,
                               fontSize: 32,
                               fontWeight: FontWeight.w700,
@@ -295,7 +295,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           ),
                           const SizedBox(width: 4),
                           PopupMenuButton<_SortOption>(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.tune_rounded,
                               color: AuroraColors.textSecondary,
                               size: 22,
@@ -328,7 +328,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               color: AuroraColors.surface.withOpacity(0.6),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: const Color(0xFF252E27),
+                                color: AuroraColors.border,
                                 width: 0.5,
                               ),
                             ),
@@ -336,17 +336,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               controller: _searchController,
                               onChanged: (v) =>
                                   setState(() => _searchQuery = v),
-                              style: const TextStyle(
+                              style: TextStyle(
                                   color: AuroraColors.textPrimary),
                               decoration: InputDecoration(
                                 hintText: 'Search books...',
-                                hintStyle: const TextStyle(
+                                hintStyle: TextStyle(
                                     color: AuroraColors.textTertiary),
-                                prefixIcon: const Icon(Icons.search_rounded,
+                                prefixIcon: Icon(Icons.search_rounded,
                                     color: AuroraColors.textTertiary, size: 20),
                                 suffixIcon: _searchQuery.isNotEmpty
                                     ? IconButton(
-                                        icon: const Icon(Icons.close_rounded,
+                                        icon: Icon(Icons.close_rounded,
                                             color: AuroraColors.textTertiary,
                                             size: 18),
                                         onPressed: () {
@@ -396,7 +396,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
                       child: Text(
                         '${books.length} ${books.length == 1 ? 'book' : 'books'}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textTertiary,
                           fontSize: 13,
                         ),
@@ -431,7 +431,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               color: AuroraColors.surfaceElevated,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: const Color(0xFF252E27),
+                                color: AuroraColors.border,
                               ),
                               boxShadow: [
                                 BoxShadow(
@@ -443,7 +443,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const SizedBox(
+                                SizedBox(
                                   width: 40,
                                   height: 40,
                                   child: CircularProgressIndicator(
@@ -457,7 +457,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                   _importStatus.isNotEmpty
                                       ? _importStatus
                                       : 'Importing...',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AuroraColors.textPrimary,
                                     fontSize: 15,
                                   ),
@@ -497,11 +497,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                 color:
                                     AuroraColors.auroraTeal.withOpacity(0.15),
                               ),
-                              child: const Icon(Icons.file_download_rounded,
+                              child: Icon(Icons.file_download_rounded,
                                   color: AuroraColors.auroraTeal, size: 36),
                             ),
                             const SizedBox(height: 20),
-                            const Text(
+                            Text(
                               'Drop books here',
                               style: TextStyle(
                                 color: AuroraColors.textPrimary,
@@ -510,7 +510,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text(
+                            Text(
                               'EPUB, TXT, PDF, and more',
                               style: TextStyle(
                                 color: AuroraColors.textSecondary,
@@ -563,10 +563,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 children: [
-                  const Icon(Icons.drag_indicator_rounded,
+                  Icon(Icons.drag_indicator_rounded,
                       color: AuroraColors.textTertiary, size: 16),
                   const SizedBox(width: 6),
-                  const Text(
+                  Text(
                     'Drag to prioritize your TBR',
                     style: TextStyle(
                       color: AuroraColors.textTertiary,
@@ -662,17 +662,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(
-              width: 72,
-              height: 80,
-              child: CustomPaint(
-                painter: _RunicKnotPainter(),
-              ),
+            Image.asset(
+              'assets/brand/huginn-${AuroraColors.isDark ? 'dark' : 'light'}.png',
+              height: 200,
+              excludeFromSemantics: true,
             ),
             const SizedBox(height: 28),
-            const Text(
+            Text(
               'Your library is empty',
-              style: TextStyle(
+              style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                 color: AuroraColors.textPrimary,
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
@@ -684,7 +682,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   ? 'Drag & drop ebook files here\nor tap the button below'
                   : 'Tap the button below to add books',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textSecondary,
                 fontSize: 15,
                 height: 1.5,
@@ -709,13 +707,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       child: Row(
         children: [
           if (_sortOption == option)
-            const Icon(Icons.check_rounded,
+            Icon(Icons.check_rounded,
                 color: AuroraColors.auroraTeal, size: 18)
           else
             const SizedBox(width: 18),
           const SizedBox(width: 8),
           Text(label,
-              style: const TextStyle(color: AuroraColors.textPrimary)),
+              style: TextStyle(color: AuroraColors.textPrimary)),
         ],
       ),
     );
@@ -794,7 +792,7 @@ class _BookDetailSheet extends StatelessWidget {
                 const BorderRadius.vertical(top: Radius.circular(20)),
             border: Border(
               top: BorderSide(
-                color: const Color(0xFF252E27).withOpacity(0.8),
+                color: AuroraColors.border.withOpacity(0.8),
                 width: 0.5,
               ),
             ),
@@ -861,7 +859,7 @@ class _BookDetailSheet extends StatelessWidget {
                           book.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textPrimary,
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -870,7 +868,7 @@ class _BookDetailSheet extends StatelessWidget {
                         const SizedBox(height: 3),
                         Text(
                           book.author,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textSecondary,
                             fontSize: 14,
                           ),
@@ -924,7 +922,7 @@ class _BookDetailSheet extends StatelessWidget {
                               Text(
                                 book.rating!.toStringAsFixed(
                                     book.rating! % 1 == 0 ? 0 : 2),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AuroraColors.manuscriptGold,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -950,7 +948,7 @@ class _BookDetailSheet extends StatelessWidget {
                           value: progress,
                           minHeight: 4,
                           backgroundColor: AuroraColors.surface,
-                          valueColor: const AlwaysStoppedAnimation(
+                          valueColor: AlwaysStoppedAnimation(
                               AuroraColors.auroraTeal),
                         ),
                       ),
@@ -995,7 +993,7 @@ class _BookDetailSheet extends StatelessWidget {
                           width: 0.5,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.info_outline_rounded,
                         color: AuroraColors.auroraTeal,
                         size: 22,
@@ -1015,7 +1013,7 @@ class _BookDetailSheet extends StatelessWidget {
                           width: 0.5,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.delete_outline_rounded,
                         color: AuroraColors.auroraWarm,
                         size: 22,
@@ -1045,7 +1043,7 @@ class _StatChip extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textTertiary,
             fontSize: 12,
           ),
@@ -1178,7 +1176,7 @@ class _BookGridCardState extends State<_BookGridCard> {
                                 widget.book.format.toUpperCase(),
                                 style: const TextStyle(
                                   color: Colors.white70,
-                                  fontSize: 9,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 0.5,
                                 ),
@@ -1215,7 +1213,7 @@ class _BookGridCardState extends State<_BookGridCard> {
                               alignment: Alignment.centerLeft,
                               widthFactor: progress,
                               child: Container(
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   gradient: AuroraColors.accentGradient,
                                 ),
                               ),
@@ -1231,7 +1229,7 @@ class _BookGridCardState extends State<_BookGridCard> {
                 widget.book.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -1242,7 +1240,7 @@ class _BookGridCardState extends State<_BookGridCard> {
                 widget.book.author,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.textSecondary,
                   fontSize: 12,
                 ),
@@ -1299,8 +1297,8 @@ class _BookListTileState extends State<_BookListTile> {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _hovering
-                  ? const Color(0xFF354038)
-                  : const Color(0xFF252E27),
+                  ? AuroraColors.textSecondary
+                  : AuroraColors.border,
               width: 0.5,
             ),
           ),
@@ -1313,13 +1311,13 @@ class _BookListTileState extends State<_BookListTile> {
                     if (widget.priority != null)
                       Text(
                         '${widget.priority}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textTertiary,
-                          fontSize: 11,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                    const Icon(Icons.drag_handle_rounded,
+                    Icon(Icons.drag_handle_rounded,
                         color: AuroraColors.textTertiary, size: 20),
                   ],
                 ),
@@ -1355,7 +1353,7 @@ class _BookListTileState extends State<_BookListTile> {
                       widget.book.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -1364,7 +1362,7 @@ class _BookListTileState extends State<_BookListTile> {
                     const SizedBox(height: 3),
                     Text(
                       widget.book.author,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textSecondary,
                         fontSize: 13,
                       ),
@@ -1377,7 +1375,7 @@ class _BookListTileState extends State<_BookListTile> {
                           value: progress,
                           minHeight: 3,
                           backgroundColor: AuroraColors.surface,
-                          valueColor: const AlwaysStoppedAnimation(
+                          valueColor: AlwaysStoppedAnimation(
                               AuroraColors.auroraTeal),
                         ),
                       ),
@@ -1398,9 +1396,9 @@ class _BookListTileState extends State<_BookListTile> {
                     ),
                     child: Text(
                       widget.book.format.toUpperCase(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.textTertiary,
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.5,
                       ),
@@ -1411,9 +1409,9 @@ class _BookListTileState extends State<_BookListTile> {
                     estimatedPages > 0
                         ? '$estimatedPages pg'
                         : '${widget.book.chapters.length} ch',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.textTertiary,
-                      fontSize: 11,
+                      fontSize: 13,
                     ),
                   ),
                   if (widget.book.seriesName != null) ...[
@@ -1422,9 +1420,9 @@ class _BookListTileState extends State<_BookListTile> {
                       widget.book.seriesPosition != null
                           ? '#${widget.book.seriesPosition}'
                           : 'Series',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AuroraColors.auroraPurple,
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1439,56 +1437,3 @@ class _BookListTileState extends State<_BookListTile> {
   }
 }
 
-class _RunicKnotPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final ember = Paint()
-      ..color = AuroraColors.auroraTeal.withOpacity(0.4)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.0
-      ..strokeCap = StrokeCap.square
-      ..strokeJoin = StrokeJoin.miter;
-
-    final lichen = Paint()
-      ..color = AuroraColors.auroraGreen.withOpacity(0.25)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.square
-      ..strokeJoin = StrokeJoin.miter;
-
-    final cx = w * 0.5;
-    final top = h * 0.0;
-    final bot = h * 1.0;
-    final mid = h * 0.5;
-
-    canvas.drawLine(Offset(cx, top), Offset(cx, bot), ember);
-
-    final dRight = w * 0.95;
-    canvas.drawLine(Offset(cx, top), Offset(dRight, mid), lichen);
-    canvas.drawLine(Offset(dRight, mid), Offset(cx, bot), lichen);
-    canvas.drawLine(Offset(cx, top), Offset(w * 0.05, mid), lichen);
-    canvas.drawLine(Offset(w * 0.05, mid), Offset(cx, bot), lichen);
-
-    final eTop = h * 0.22;
-    final eMid = h * 0.38;
-    final eBot = h * 0.54;
-    final eRight = w * 0.82;
-    canvas.drawLine(Offset(cx, eTop), Offset(eRight, eMid), ember);
-    canvas.drawLine(Offset(eRight, eMid), Offset(cx, eBot), ember);
-
-    final serifW = w * 0.12;
-    final serifPaint = Paint()
-      ..color = AuroraColors.auroraTeal.withOpacity(0.5)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.square;
-    canvas.drawLine(Offset(cx - serifW, top), Offset(cx + serifW, top), serifPaint);
-    canvas.drawLine(Offset(cx - serifW, bot), Offset(cx + serifW, bot), serifPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}

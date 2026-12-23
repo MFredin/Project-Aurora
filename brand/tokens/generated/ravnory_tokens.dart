@@ -11,6 +11,7 @@ class RavnoryPalette {
     required this.onAccent,
     required this.border,
     required this.ornament,
+    required this.gold,
     required this.success,
     required this.danger,
   });
@@ -23,6 +24,7 @@ class RavnoryPalette {
   final Color onAccent;
   final Color border;
   final Color ornament;
+  final Color gold;
   final Color success;
   final Color danger;
 
@@ -35,6 +37,7 @@ class RavnoryPalette {
     onAccent: Color(0xFFFFF8EC),
     border: Color(0xFFD9CDB4),
     ornament: Color(0xFFB08A3E),
+    gold: Color(0xFF755618),
     success: Color(0xFF46602F),
     danger: Color(0xFF97261F),
   );
@@ -47,6 +50,7 @@ class RavnoryPalette {
     onAccent: Color(0xFF1A1612),
     border: Color(0xFF453C30),
     ornament: Color(0xFFC7A35A),
+    gold: Color(0xFFD2AE63),
     success: Color(0xFF9DBA7E),
     danger: Color(0xFFF08A80),
   );

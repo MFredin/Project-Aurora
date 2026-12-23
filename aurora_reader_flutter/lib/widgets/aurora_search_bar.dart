@@ -55,15 +55,15 @@ class _AuroraSearchBarState extends State<AuroraSearchBar> {
         controller: _controller,
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
-        style: const TextStyle(color: AuroraColors.textPrimary, fontSize: 15),
+        style: TextStyle(color: AuroraColors.textPrimary, fontSize: 15),
         decoration: InputDecoration(
           hintText: widget.hintText,
-          hintStyle: const TextStyle(color: AuroraColors.textTertiary),
+          hintStyle: TextStyle(color: AuroraColors.textTertiary),
           prefixIcon:
-              const Icon(Icons.search_rounded, color: AuroraColors.textTertiary),
+              Icon(Icons.search_rounded, color: AuroraColors.textTertiary),
           suffixIcon: _hasText
               ? IconButton(
-                  icon: const Icon(Icons.clear_rounded,
+                  icon: Icon(Icons.clear_rounded,
                       color: AuroraColors.textTertiary, size: 20),
                   onPressed: () {
                     _controller.clear();

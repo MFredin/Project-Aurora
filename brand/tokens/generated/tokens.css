@@ -8,6 +8,7 @@
   --rv-on-accent: #FFF8EC;
   --rv-border: #D9CDB4;
   --rv-ornament: #B08A3E;
+  --rv-gold: #755618;
   --rv-success: #46602F;
   --rv-danger: #97261F;
 }
@@ -41,6 +42,7 @@
   --rv-on-accent: #1A1612;
   --rv-border: #453C30;
   --rv-ornament: #C7A35A;
+  --rv-gold: #D2AE63;
   --rv-success: #9DBA7E;
   --rv-danger: #F08A80;
 }
@@ -54,6 +56,7 @@
   --rv-on-accent: #1A1612;
   --rv-border: #453C30;
   --rv-ornament: #C7A35A;
+  --rv-gold: #D2AE63;
   --rv-success: #9DBA7E;
   --rv-danger: #F08A80;
 }

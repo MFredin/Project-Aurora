@@ -34,35 +34,12 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
   late List<_ReviewHighlight> _highlights;
   bool _initialized = false;
 
-  static const _cardGradients = [
-    LinearGradient(
-      colors: [Color(0xFF1A3A2E), Color(0xFF0D1210)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ),
-    LinearGradient(
-      colors: [Color(0xFF2A1E14), Color(0xFF0D1210)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ),
-    LinearGradient(
-      colors: [Color(0xFF24201A), Color(0xFF0D1210)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ),
-    LinearGradient(
-      colors: [Color(0xFF1E1A24), Color(0xFF0D1210)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ),
-    LinearGradient(
-      colors: [Color(0xFF1A2A34), Color(0xFF0D1210)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ),
-  ];
+  static List<LinearGradient> get _cardGradients => [
+        LinearGradient(colors: [AuroraColors.surface, AuroraColors.surface]),
+      ];
 
-  static const _accentColors = [
+
+  static List<Color> get _accentColors => [
     AuroraColors.auroraGreen,
     AuroraColors.auroraTeal,
     AuroraColors.manuscriptGold,
@@ -117,14 +94,14 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
         children: [
           // Background
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0xFF111815),
                   AuroraColors.deepSpace,
-                  Color(0xFF0A0E0C),
+                  AuroraColors.deepSpace,
+                  AuroraColors.deepSpace,
                 ],
               ),
             ),
@@ -139,12 +116,12 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                   child: Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.arrow_back_rounded,
+                        icon: Icon(Icons.arrow_back_rounded,
                             color: AuroraColors.textSecondary),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                       const Spacer(),
-                      const Text(
+                      Text(
                         'Daily Review',
                         style: TextStyle(
                           color: AuroraColors.textPrimary,
@@ -186,14 +163,14 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                 color: AuroraColors.manuscriptGold.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.highlight_rounded,
                 color: AuroraColors.manuscriptGold,
                 size: 36,
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'No Highlights Yet',
               style: TextStyle(
                 color: AuroraColors.textPrimary,
@@ -202,7 +179,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Highlight passages while reading to\nrevisit them here each day.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -245,7 +222,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                 children: [
                   Text(
                     '${_currentIndex + 1} of ${_highlights.length}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.textTertiary,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
@@ -309,7 +286,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                         child: SingleChildScrollView(
                           child: Text(
                             highlight.text,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textPrimary,
                               fontSize: 20,
                               fontWeight: FontWeight.w400,
@@ -336,7 +313,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                       // Book info
                       Text(
                         highlight.bookTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -345,7 +322,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'by ${highlight.author}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textSecondary,
                           fontSize: 14,
                         ),
@@ -362,7 +339,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                           Expanded(
                             child: Text(
                               highlight.chapterTitle,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AuroraColors.textTertiary,
                                 fontSize: 12,
                               ),
@@ -373,7 +350,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                           const SizedBox(width: 12),
                           Text(
                             _formatDate(highlight.date),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textTertiary,
                               fontSize: 12,
                             ),
@@ -397,7 +374,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                           label: 'Previous',
                           icon: Icons.arrow_back_rounded,
                           compact: true,
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             colors: [
                               AuroraColors.surface,
                               AuroraColors.surfaceElevated,

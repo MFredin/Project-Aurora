@@ -17,6 +17,19 @@ const R = __dirname;
   for (const s of [192, 512]) await png('icons/src/app-icon-maskable.svg', `icons/app-icon-maskable-${s}.png`, s, s);
   for (const s of [16, 32, 48]) await png('icons/src/favicon.svg', `icons/favicon-${s}.png`, s, s);
   await png('imagery/social-card.svg', 'imagery/social-card.png', 1200, 630);
+  // The app's copies.
+  const A = '../aurora_reader_flutter';
+  for (const m of ['light', 'dark']) {
+    for (const n of ['world-tree', 'huginn', 'muninn']) await png(`imagery/${n}-${m}.svg`, `${A}/assets/brand/${n}-${m}.png`, 600, 660);
+  }
+  await png('logos/ravnory-pair-color.svg', `${A}/assets/brand/pair-light.png`, 400, 400);
+  await png('logos/ravnory-pair-color-on-dark.svg', `${A}/assets/brand/pair-dark.png`, 400, 400);
+  await png('icons/src/favicon.svg', `${A}/web/favicon.png`, 32, 32);
+  for (const s of [192, 512]) {
+    await png('icons/src/app-icon.svg', `${A}/web/icons/Icon-${s}.png`, s, s);
+    await png('icons/src/app-icon-maskable.svg', `${A}/web/icons/Icon-maskable-${s}.png`, s, s);
+  }
+  await png('icons/src/app-icon-square.svg', `${A}/web/icons/apple-touch-icon.png`, 180, 180);
   const guide = path.join(R, 'guide/guide.html');
   if (fs.existsSync(guide)) {
     await page.setViewportSize({ width: 1123, height: 794 });

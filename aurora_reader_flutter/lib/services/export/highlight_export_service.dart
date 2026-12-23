@@ -12,7 +12,7 @@ class HighlightExportService {
 
   Future<String> exportAllMarkdown() async {
     final buffer = StringBuffer();
-    buffer.writeln('# Edda — Highlights & Notes Export');
+    buffer.writeln('# Ravnory — Highlights & Notes Export');
     buffer.writeln('');
     buffer.writeln(
         '_Exported ${DateFormat.yMMMd().format(DateTime.now())}_');
@@ -74,7 +74,7 @@ class HighlightExportService {
 
     final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
     return platform.writeFile(
-        'edda_highlights_$timestamp', buffer.toString(), 'md');
+        'ravnory_highlights_$timestamp', buffer.toString(), 'md');
   }
 
   Future<String> exportAllJson() async {
@@ -113,7 +113,7 @@ class HighlightExportService {
     final content = const JsonEncoder.withIndent('  ').convert(data);
     final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
     return platform.writeFile(
-        'edda_highlights_$timestamp', content, 'json');
+        'ravnory_highlights_$timestamp', content, 'json');
   }
 
   Future<String> exportAllCsv() async {
@@ -132,7 +132,7 @@ class HighlightExportService {
 
     final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
     return platform.writeFile(
-        'edda_highlights_$timestamp', buffer.toString(), 'csv');
+        'ravnory_highlights_$timestamp', buffer.toString(), 'csv');
   }
 
   Future<String> exportBookMarkdown(BookModel book) async {
@@ -201,7 +201,7 @@ class HighlightExportService {
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
         .replaceAll(RegExp(r'_+'), '_');
-    return platform.writeFile('edda_$safeName', buffer.toString(), 'md');
+    return platform.writeFile('ravnory_$safeName', buffer.toString(), 'md');
   }
 
   Future<String> exportToObsidian() async {
@@ -326,7 +326,7 @@ class HighlightExportService {
           .toLowerCase()
           .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
           .replaceAll(RegExp(r'_+'), '_');
-      allBuffers['edda_$safeName'] = buffer.toString();
+      allBuffers['ravnory_$safeName'] = buffer.toString();
     }
 
     String lastPath = '';
@@ -387,12 +387,12 @@ class HighlightExportService {
         .toList();
 
     final content = const JsonEncoder.withIndent('  ').convert({
-      'exportedFrom': 'Edda',
+      'exportedFrom': 'Ravnory',
       'exportDate': DateTime.now().toIso8601String(),
       'books': data,
     });
     final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
     return platform.writeFile(
-        'edda_notion_export_$timestamp', content, 'json');
+        'ravnory_notion_export_$timestamp', content, 'json');
   }
 }

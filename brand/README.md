@@ -3,7 +3,8 @@
 **Thought travels. Memory returns.**
 
 This folder is the source of truth for Ravnory's look and voice. Ravnory is the new name for the app
-still called Edda in code; the app and website have not adopted it yet.
+formerly called Edda. The app follows this kit; the website does not yet.
+Some internal identifiers (package name, storage box, Firebase project) keep their old names.
 
 Start with [`guide/Ravnory-Brand-Guide.pdf`](guide/Ravnory-Brand-Guide.pdf).
 
@@ -15,6 +16,8 @@ Start with [`guide/Ravnory-Brand-Guide.pdf`](guide/Ravnory-Brand-Guide.pdf).
 | `tokens/generated/` | Flutter (`.dart`), web (`.css`), iOS (`.swift`) tokens | No |
 | `logos/`, `icons/`, `imagery/`, `guide/` | Exports | No |
 | `fonts/` | Alegreya and Alegreya Sans (SIL Open Font License) | No |
+
+The build also writes the app's copies (tokens, fonts, illustrations, web icons) into `aurora_reader_flutter/`.
 
 ## Rebuild
 

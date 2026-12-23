@@ -234,9 +234,9 @@ class _AudiobookTrackerScreenState
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           title: Text(bookTitle,
-              style: const TextStyle(color: AuroraColors.textPrimary)),
+              style: TextStyle(color: AuroraColors.textPrimary)),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded,
+            icon: Icon(Icons.arrow_back_rounded,
                 color: AuroraColors.textPrimary),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
@@ -282,9 +282,9 @@ class _AudiobookTrackerScreenState
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           title: Text(bookTitle,
-              style: const TextStyle(color: AuroraColors.textPrimary)),
+              style: TextStyle(color: AuroraColors.textPrimary)),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded,
+            icon: Icon(Icons.arrow_back_rounded,
                 color: AuroraColors.textPrimary),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
@@ -297,19 +297,19 @@ class _AudiobookTrackerScreenState
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.headphones_rounded,
+                  Icon(Icons.headphones_rounded,
                       color: AuroraColors.auroraTeal, size: 64),
                   const SizedBox(height: 20),
-                  const Text(
+                  Text(
                     'Track Your Audiobook',
-                    style: TextStyle(
+                    style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                       color: AuroraColors.textPrimary,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Set the total duration of your audiobook to start tracking progress.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -321,7 +321,7 @@ class _AudiobookTrackerScreenState
                   AuroraCard(
                     child: Column(
                       children: [
-                        const Text(
+                        Text(
                           'Total Duration',
                           style: TextStyle(
                             color: AuroraColors.textPrimary,
@@ -335,10 +335,10 @@ class _AudiobookTrackerScreenState
                           children: [
                             _buildTimeInput(
                                 _setupHoursController, 'Hours', 99),
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.symmetric(horizontal: 8),
                               child: Text(':',
-                                  style: TextStyle(
+                                  style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                                     color: AuroraColors.textPrimary,
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,
@@ -376,10 +376,10 @@ class _AudiobookTrackerScreenState
           // Progress bar
           Row(
             children: [
-              const Icon(Icons.headphones_rounded,
+              Icon(Icons.headphones_rounded,
                   color: AuroraColors.auroraTeal, size: 20),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'Listening Progress',
                 style: TextStyle(
                   color: AuroraColors.textPrimary,
@@ -390,7 +390,7 @@ class _AudiobookTrackerScreenState
               const Spacer(),
               Text(
                 '${(progress.progressPercent * 100).toStringAsFixed(1)}%',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.auroraTeal,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -406,7 +406,7 @@ class _AudiobookTrackerScreenState
               minHeight: 8,
               backgroundColor: AuroraColors.surface,
               valueColor:
-                  const AlwaysStoppedAnimation(AuroraColors.auroraTeal),
+                  AlwaysStoppedAnimation(AuroraColors.auroraTeal),
             ),
           ),
           const SizedBox(height: 12),
@@ -436,7 +436,7 @@ class _AudiobookTrackerScreenState
       children: [
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textPrimary,
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -444,9 +444,9 @@ class _AudiobookTrackerScreenState
         ),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textTertiary,
-            fontSize: 11,
+            fontSize: 13,
           ),
         ),
       ],
@@ -467,7 +467,7 @@ class _AudiobookTrackerScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Log Current Position',
             style: TextStyle(
               color: AuroraColors.textPrimary,
@@ -479,7 +479,7 @@ class _AudiobookTrackerScreenState
           Row(
             children: [
               _buildTimeInput(_hoursController, 'H', 99),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 6),
                 child: Text(':',
                     style: TextStyle(
@@ -489,7 +489,7 @@ class _AudiobookTrackerScreenState
                     )),
               ),
               _buildTimeInput(_minutesController, 'M', 59),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 6),
                 child: Text(':',
                     style: TextStyle(
@@ -520,14 +520,14 @@ class _AudiobookTrackerScreenState
         controller: controller,
         keyboardType: TextInputType.number,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           color: AuroraColors.textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w600,
         ),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(
+          hintStyle: TextStyle(
             color: AuroraColors.textTertiary,
             fontSize: 16,
           ),
@@ -555,7 +555,7 @@ class _AudiobookTrackerScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Chapter',
                   style: TextStyle(
                     color: AuroraColors.textPrimary,
@@ -567,7 +567,7 @@ class _AudiobookTrackerScreenState
                 Row(
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.remove_rounded,
+                      icon: Icon(Icons.remove_rounded,
                           color: AuroraColors.textSecondary, size: 20),
                       onPressed: progress.currentChapter > 1
                           ? () => ref
@@ -580,7 +580,7 @@ class _AudiobookTrackerScreenState
                       child: Text(
                         '${progress.currentChapter}',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                           color: AuroraColors.auroraTeal,
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -588,7 +588,7 @@ class _AudiobookTrackerScreenState
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.add_rounded,
+                      icon: Icon(Icons.add_rounded,
                           color: AuroraColors.textSecondary, size: 20),
                       onPressed: () => ref
                           .read(audiobookRepositoryProvider.notifier)
@@ -609,7 +609,7 @@ class _AudiobookTrackerScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Playback Speed',
                   style: TextStyle(
                     color: AuroraColors.textPrimary,
@@ -623,7 +623,7 @@ class _AudiobookTrackerScreenState
                       ? progress.playbackSpeed
                       : 1.0,
                   dropdownColor: AuroraColors.surfaceElevated,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.auroraTeal,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -664,7 +664,7 @@ class _AudiobookTrackerScreenState
     return AuroraCard(
       child: Column(
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.timer_rounded,
                   color: AuroraColors.manuscriptGold, size: 20),
@@ -682,7 +682,7 @@ class _AudiobookTrackerScreenState
           const SizedBox(height: 16),
           Text(
             _formatTimer(_sessionSeconds),
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textPrimary,
               fontSize: 40,
               fontWeight: FontWeight.w300,
@@ -698,9 +698,6 @@ class _AudiobookTrackerScreenState
                   label: _sessionSeconds > 0 ? 'Resume' : 'Start',
                   icon: Icons.play_arrow_rounded,
                   compact: true,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF5A9E8F), Color(0xFF3D7A6D)],
-                  ),
                   onPressed: _startSessionTimer,
                 )
               else
@@ -708,9 +705,6 @@ class _AudiobookTrackerScreenState
                   label: 'Pause',
                   icon: Icons.pause_rounded,
                   compact: true,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFB87944), Color(0xFF9A6338)],
-                  ),
                   onPressed: _stopSessionTimer,
                 ),
               if (_sessionSeconds > 0) ...[
@@ -719,9 +713,7 @@ class _AudiobookTrackerScreenState
                   label: 'Reset',
                   icon: Icons.stop_rounded,
                   compact: true,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF5A4A3A), Color(0xFF4A3A2A)],
-                  ),
+                  gradient: AuroraColors.secondaryGradient,
                   onPressed: _resetSessionTimer,
                 ),
               ],
@@ -737,7 +729,7 @@ class _AudiobookTrackerScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.note_add_rounded,
                   color: AuroraColors.auroraGreen, size: 20),
@@ -760,13 +752,13 @@ class _AudiobookTrackerScreenState
               Expanded(
                 child: TextField(
                   controller: _noteController,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textPrimary,
                     fontSize: 14,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Add a note at ${progress.formattedPosition}...',
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                       color: AuroraColors.textTertiary,
                       fontSize: 14,
                     ),
@@ -784,7 +776,7 @@ class _AudiobookTrackerScreenState
               ),
               const SizedBox(width: 8),
               IconButton(
-                icon: const Icon(Icons.add_rounded,
+                icon: Icon(Icons.add_rounded,
                     color: AuroraColors.auroraGreen),
                 onPressed: _addNote,
               ),
@@ -794,7 +786,7 @@ class _AudiobookTrackerScreenState
           // Notes list
           if (progress.notes.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Divider(color: Color(0xFF252E27), height: 1),
+            Divider(color: AuroraColors.border, height: 1),
             const SizedBox(height: 8),
             ...progress.notes.reversed.map((note) {
               return Padding(
@@ -811,9 +803,9 @@ class _AudiobookTrackerScreenState
                       ),
                       child: Text(
                         note.formattedTimestamp,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.auroraGreen,
-                          fontSize: 11,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                           fontFamily: 'monospace',
                         ),
@@ -823,7 +815,7 @@ class _AudiobookTrackerScreenState
                     Expanded(
                       child: Text(
                         note.note,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textSecondary,
                           fontSize: 13,
                           height: 1.4,
@@ -834,7 +826,7 @@ class _AudiobookTrackerScreenState
                       onTap: () => ref
                           .read(audiobookRepositoryProvider.notifier)
                           .removeNote(widget.bookId, note.id),
-                      child: const Icon(Icons.close_rounded,
+                      child: Icon(Icons.close_rounded,
                           color: AuroraColors.textTertiary, size: 16),
                     ),
                   ],

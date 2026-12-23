@@ -510,7 +510,7 @@ class BookParserService {
     return _stubResult(bytes.length, filename, BookFormat.kfx,
         note: 'KFX is Amazon\'s proprietary format and cannot be '
             'parsed directly.\n\n'
-            'To read this book in Edda, convert it to EPUB using Calibre.');
+            'To read this book in Ravnory, convert it to EPUB using Calibre.');
   }
 
   // ── Comic archives CBZ / CBR ───────────────────────────────────────────

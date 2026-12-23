@@ -1,11 +1,11 @@
 {
-  "name": "Edda",
-  "short_name": "Edda",
+  "name": "Ravnory",
+  "short_name": "Ravnory",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#0D1210",
-  "theme_color": "#B87944",
-  "description": "Mystical ebook reader — read in the shadows of the stave",
+  "background_color": "#F3ECDD",
+  "theme_color": "#9E3B22",
+  "description": "A reading companion that keeps what you read",
   "orientation": "any",
   "prefer_related_applications": false,
   "icons": [

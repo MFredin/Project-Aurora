@@ -71,7 +71,7 @@ class MobiParser {
 
     if (encryption != 0) {
       throw const MobiParseException(
-        'This file is DRM-protected. Edda can only open DRM-free ebooks.\n\n'
+        'This file is DRM-protected. Ravnory can only open DRM-free ebooks.\n\n'
         'To remove DRM, use Calibre with the DeDRM plugin, '
         'then convert to EPUB.',
       );

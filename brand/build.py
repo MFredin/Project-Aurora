@@ -30,7 +30,7 @@ def check():
     bad, rows = [], []
     for mode in ("light", "dark"):
         m = C[mode]
-        for fg, bg in [(f, b) for f in ("text", "textMuted", "accent", "success", "danger") for b in ("background", "surface")] + [("onAccent", "accent")]:
+        for fg, bg in [(f, b) for f in ("text", "textMuted", "accent", "gold", "success", "danger") for b in ("background", "surface")] + [("onAccent", "accent")]:
             r = ratio(rgb(m[fg]), rgb(m[bg])); rows.append((mode, fg, bg, r))
             if r < 4.5: bad.append(f"{mode}: {fg} on {bg} = {r:.2f}")
     for mode in ("light", "dark"):
@@ -170,8 +170,25 @@ def imagery():
     rules = f'<g transform="scale(1.5)">{art.frame(800, 420, L)}</g>'
     write("imagery/social-card.svg", svg(1200, 630, rules + emblem + word + tag, bg=L["background"]))
 
+# ---------- hand the tokens and fonts to the app ----------
+APP = ROOT.parent / "aurora_reader_flutter"
+FONTS = [("Alegreya-Variable.ttf", "Alegreya", "", (400, 600, 700)), ("Alegreya-Italic-Variable.ttf", "Alegreya", "Italic", (400,))]
+
+def app():
+    write("../aurora_reader_flutter/lib/core/theme/ravnory_tokens.dart", (ROOT / "tokens/generated/ravnory_tokens.dart").read_text())
+    out = APP / "assets/fonts"; out.mkdir(parents=True, exist_ok=True)
+    for src, family, style, weights in FONTS:  # static cuts, so every weight renders on every platform
+        for w in weights:
+            dest = out / f"{family}-{w}{style}.ttf"
+            if not dest.exists():
+                f = TTFont(ROOT / "fonts" / src, recalcTimestamp=False)
+                instantiateVariableFont(f, {"wght": w}).save(dest)
+    for name in ("AlegreyaSans-Regular.ttf", "AlegreyaSans-Bold.ttf", "AlegreyaSans-Italic.ttf", "OFL-Alegreya.txt", "OFL-AlegreyaSans.txt"):
+        (out / name).write_bytes((ROOT / "fonts" / name).read_bytes())
+
 if __name__ == "__main__":
     rows = check(); code(); logos(); icons(); imagery()
     from guide import build as build_guide
     build_guide(T, rows)
+    app()
     print(f"ok: {len(rows)} contrast pairs, lowest {min(r[3] for r in rows):.2f}:1")

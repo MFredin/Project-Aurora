@@ -15,6 +15,7 @@ import '../../services/import/platform/import_native.dart'
 import '../../services/logging/error_logger.dart';
 import '../../providers/service_providers.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/brand_mark.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -28,9 +29,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _haptics = true;
   bool _autoSync = true;
   double _dailyGoal = 30;
-  String _defaultFont = 'Georgia';
 
-  final _fonts = ['Georgia', 'Palatino', 'San Francisco', 'OpenDyslexic', 'Merriweather'];
 
   @override
   Widget build(BuildContext context) {
@@ -44,9 +43,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-              const Text(
+              Text(
                 'Settings',
-                style: TextStyle(
+                style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
                   color: AuroraColors.textPrimary,
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
@@ -67,38 +66,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 padding: EdgeInsets.zero,
                 child: Column(
                   children: [
-                    _buildSettingsRow(
-                      icon: Icons.text_fields_rounded,
-                      label: 'Default Font',
-                      trailing: DropdownButton<String>(
-                        value: _defaultFont,
-                        dropdownColor: AuroraColors.surfaceElevated,
-                        style: const TextStyle(
-                          color: AuroraColors.textPrimary,
-                          fontSize: 14,
-                        ),
-                        underline: const SizedBox(),
-                        items: _fonts
-                            .map((f) => DropdownMenuItem(
-                                  value: f,
-                                  child: Text(f),
-                                ))
-                            .toList(),
-                        onChanged: (v) {
-                          if (v != null) setState(() => _defaultFont = v);
-                        },
-                      ),
-                    ),
                     _divider(),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
                       child: Row(
                         children: [
-                          const Icon(Icons.flag_rounded,
+                          Icon(Icons.flag_rounded,
                               color: AuroraColors.auroraTeal, size: 22),
                           const SizedBox(width: 12),
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Daily Reading Goal',
                               style: TextStyle(color: AuroraColors.textPrimary),
@@ -106,7 +83,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           Text(
                             '${_dailyGoal.toInt()} min',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.auroraTeal,
                               fontWeight: FontWeight.w600,
                             ),
@@ -227,25 +204,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               AuroraCard(
                 child: Column(
                   children: [
-                    SizedBox(
-                      width: 48,
-                      height: 52,
-                      child: CustomPaint(
-                        painter: _RunicKnotPainter(),
-                      ),
-                    ),
+                    const BrandMark(),
                     const SizedBox(height: 12),
+                    const BrandName(),
                     Text(
-                      'EDDA',
-                      style: TextStyle(
-                        color: AuroraColors.auroraTeal,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 6,
-                        fontFamily: 'Georgia',
-                      ),
-                    ),
-                    const Text(
                       'Version 4.0.0',
                       style: TextStyle(
                         color: AuroraColors.textTertiary,
@@ -253,8 +215,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Built with Flutter',
+                    Text(
+                      'Thought travels. Memory returns.',
                       style: TextStyle(
                         color: AuroraColors.textTertiary,
                         fontSize: 12,
@@ -276,7 +238,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         color: AuroraColors.textTertiary,
         fontSize: 12,
         fontWeight: FontWeight.w600,
@@ -299,12 +261,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(label,
-                style: const TextStyle(color: AuroraColors.textPrimary)),
+                style: TextStyle(color: AuroraColors.textPrimary)),
           ),
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: AuroraColors.auroraTeal,
           ),
         ],
       ),
@@ -324,7 +285,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(label,
-                style: const TextStyle(color: AuroraColors.textPrimary)),
+                style: TextStyle(color: AuroraColors.textPrimary)),
           ),
           trailing,
         ],
@@ -352,15 +313,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   Text(label,
                       style:
-                          const TextStyle(color: AuroraColors.textPrimary)),
+                          TextStyle(color: AuroraColors.textPrimary)),
                   if (subtitle != null)
                     Text(subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: AuroraColors.textTertiary, fontSize: 12)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded,
+            Icon(Icons.chevron_right_rounded,
                 color: AuroraColors.textTertiary, size: 20),
           ],
         ),
@@ -372,7 +333,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Divider(
       height: 1,
       indent: 50,
-      color: const Color(0xFF252E27).withOpacity(0.6),
+      color: AuroraColors.border.withOpacity(0.6),
     );
   }
 
@@ -411,8 +372,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     (user.displayName ?? user.email)
                         .substring(0, 1)
                         .toUpperCase(),
-                    style: const TextStyle(
-                      color: Color(0xFFF0E8D8),
+                    style: TextStyle(
+                      color: AuroraColors.onAccent,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -427,7 +388,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           user.displayName!.isNotEmpty)
                         Text(
                           user.displayName!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -435,7 +396,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       Text(
                         user.email,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textSecondary,
                           fontSize: 13,
                         ),
@@ -482,13 +443,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
-        title: const Text('Display Name',
+        title: Text('Display Name',
             style: TextStyle(color: AuroraColors.textPrimary)),
         content: TextField(
           controller: controller,
           autofocus: true,
-          style: const TextStyle(color: AuroraColors.textPrimary),
-          decoration: const InputDecoration(
+          style: TextStyle(color: AuroraColors.textPrimary),
+          decoration: InputDecoration(
             hintText: 'Enter your name',
             hintStyle: TextStyle(color: AuroraColors.textTertiary),
           ),
@@ -517,9 +478,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
-        title: const Text('Sign Out',
+        title: Text('Sign Out',
             style: TextStyle(color: AuroraColors.textPrimary)),
-        content: const Text(
+        content: Text(
           'Your local data will be preserved. You can sign back in anytime.',
           style: TextStyle(color: AuroraColors.textSecondary),
         ),
@@ -556,7 +517,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             trailing: DropdownButton<LlmProviderType>(
               value: config.provider,
               dropdownColor: AuroraColors.surfaceElevated,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textPrimary,
                 fontSize: 14,
               ),
@@ -581,7 +542,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ? config.activeModel
                   : config.provider.defaultModel,
               dropdownColor: AuroraColors.surfaceElevated,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textPrimary,
                 fontSize: 14,
               ),
@@ -625,14 +586,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
         title: Text('${config.provider.displayName} API Key',
-            style: const TextStyle(color: AuroraColors.textPrimary)),
+            style: TextStyle(color: AuroraColors.textPrimary)),
         content: TextField(
           controller: controller,
           obscureText: true,
-          style: const TextStyle(color: AuroraColors.textPrimary),
+          style: TextStyle(color: AuroraColors.textPrimary),
           decoration: InputDecoration(
             hintText: config.provider.apiKeyHint,
-            hintStyle: const TextStyle(color: AuroraColors.textTertiary),
+            hintStyle: TextStyle(color: AuroraColors.textTertiary),
           ),
         ),
         actions: [
@@ -660,7 +621,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AuroraColors.surfaceElevated,
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
@@ -681,7 +642,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Import Reading History',
                 style: TextStyle(
                   color: AuroraColors.textPrimary,
@@ -690,7 +651,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Select the source of your CSV export file.',
                 style: TextStyle(
                   color: AuroraColors.textSecondary,
@@ -743,7 +704,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           color: AuroraColors.surface.withOpacity(0.6),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: const Color(0xFF252E27),
+            color: AuroraColors.border,
             width: 0.5,
           ),
         ),
@@ -765,7 +726,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -774,7 +735,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.textTertiary,
                       fontSize: 13,
                     ),
@@ -782,7 +743,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded,
+            Icon(Icons.chevron_right_rounded,
                 color: AuroraColors.textTertiary, size: 20),
           ],
         ),
@@ -834,19 +795,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 8),
-            const CircularProgressIndicator(
+            CircularProgressIndicator(
               color: AuroraColors.auroraTeal,
             ),
             const SizedBox(height: 20),
             Text(
               'Importing from $label...',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textPrimary,
                 fontSize: 16,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'This may take a moment for large libraries.',
               style: TextStyle(
                 color: AuroraColors.textTertiary,
@@ -879,7 +840,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(width: 10),
             Text(
               'Import Complete',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textPrimary,
                 fontSize: 18,
               ),
@@ -892,7 +853,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: [
             Text(
               'Imported from $label:',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textSecondary,
                 fontSize: 14,
               ),
@@ -928,7 +889,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: SingleChildScrollView(
                   child: Text(
                     result.errorMessages.take(10).join('\n'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AuroraColors.textTertiary,
                       fontSize: 12,
                       fontFamily: 'monospace',
@@ -957,7 +918,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textPrimary,
               fontSize: 14,
             ),
@@ -974,10 +935,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         backgroundColor: AuroraColors.surfaceElevated,
         title: Row(
           children: [
-            const Icon(Icons.error_outline_rounded,
+            Icon(Icons.error_outline_rounded,
                 color: AuroraColors.auroraWarm, size: 24),
             const SizedBox(width: 10),
-            const Text(
+            Text(
               'Import Failed',
               style: TextStyle(
                 color: AuroraColors.textPrimary,
@@ -988,7 +949,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         content: Text(
           message,
-          style: const TextStyle(
+          style: TextStyle(
             color: AuroraColors.textSecondary,
             fontSize: 14,
           ),
@@ -1006,56 +967,3 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
 enum ImportSource { goodreads, storygraph }
 
-class _RunicKnotPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final ember = Paint()
-      ..color = AuroraColors.auroraTeal
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.0
-      ..strokeCap = StrokeCap.square
-      ..strokeJoin = StrokeJoin.miter;
-
-    final lichen = Paint()
-      ..color = AuroraColors.auroraGreen.withOpacity(0.6)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.square
-      ..strokeJoin = StrokeJoin.miter;
-
-    final cx = w * 0.5;
-    final top = h * 0.0;
-    final bot = h * 1.0;
-    final mid = h * 0.5;
-
-    canvas.drawLine(Offset(cx, top), Offset(cx, bot), ember);
-
-    final dRight = w * 0.95;
-    canvas.drawLine(Offset(cx, top), Offset(dRight, mid), lichen);
-    canvas.drawLine(Offset(dRight, mid), Offset(cx, bot), lichen);
-    canvas.drawLine(Offset(cx, top), Offset(w * 0.05, mid), lichen);
-    canvas.drawLine(Offset(w * 0.05, mid), Offset(cx, bot), lichen);
-
-    final eTop = h * 0.22;
-    final eMid = h * 0.38;
-    final eBot = h * 0.54;
-    final eRight = w * 0.82;
-    canvas.drawLine(Offset(cx, eTop), Offset(eRight, eMid), ember);
-    canvas.drawLine(Offset(eRight, eMid), Offset(cx, eBot), ember);
-
-    final serifW = w * 0.12;
-    final serifPaint = Paint()
-      ..color = AuroraColors.auroraTeal
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.square;
-    canvas.drawLine(Offset(cx - serifW, top), Offset(cx + serifW, top), serifPaint);
-    canvas.drawLine(Offset(cx - serifW, bot), Offset(cx + serifW, bot), serifPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}

@@ -12,9 +12,24 @@ class AuroraReaderApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
     final isDark = ref.watch(darkModeProvider);
 
+    AuroraColors.use(dark: isDark);
+    // Screens read AuroraColors directly, so a theme change has to rebuild them.
+    // Marking them dirty keeps their state (scroll position, open book).
+    ref.listen(darkModeProvider, (_, __) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        void rebuild(Element e) {
+          e.markNeedsBuild();
+          e.visitChildren(rebuild);
+        }
+
+        WidgetsBinding.instance.rootElement?.visitChildren(rebuild);
+      });
+    });
+
     return MaterialApp.router(
-      title: 'Edda',
+      title: 'Ravnory',
       debugShowCheckedModeBanner: false,
+      themeAnimationDuration: Duration.zero,
       theme: AuroraTheme.lightTheme,
       darkTheme: AuroraTheme.darkTheme,
       themeMode: isDark ? ThemeMode.dark : ThemeMode.light,

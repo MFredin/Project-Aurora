@@ -23,7 +23,7 @@ class _BookClubScreenState extends ConsumerState<BookClubScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: const Text(
+        title: Text(
           'Create Book Club',
           style: TextStyle(color: AuroraColors.textPrimary),
         ),
@@ -40,7 +40,7 @@ class _BookClubScreenState extends ConsumerState<BookClubScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel',
+            child: Text('Cancel',
                 style: TextStyle(color: AuroraColors.textSecondary)),
           ),
           TextButton(
@@ -63,7 +63,7 @@ class _BookClubScreenState extends ConsumerState<BookClubScreen> {
                 Navigator.pop(ctx);
               }
             },
-            child: const Text('Create',
+            child: Text('Create',
                 style: TextStyle(color: AuroraColors.auroraTeal)),
           ),
         ],
@@ -76,10 +76,10 @@ class _BookClubScreenState extends ConsumerState<BookClubScreen> {
     return TextField(
       controller: controller,
       maxLines: maxLines,
-      style: const TextStyle(color: AuroraColors.textPrimary),
+      style: TextStyle(color: AuroraColors.textPrimary),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: AuroraColors.textTertiary),
+        hintStyle: TextStyle(color: AuroraColors.textTertiary),
         filled: true,
         fillColor: AuroraColors.surface,
         border: OutlineInputBorder(
@@ -99,10 +99,10 @@ class _BookClubScreenState extends ConsumerState<BookClubScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: const Text('Book Clubs',
+          title: Text('Book Clubs',
               style: TextStyle(color: AuroraColors.textPrimary)),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded,
+            icon: Icon(Icons.arrow_back_rounded,
                 color: AuroraColors.textPrimary),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
@@ -126,11 +126,11 @@ class _BookClubScreenState extends ConsumerState<BookClubScreen> {
                           shape: BoxShape.circle,
                           color: AuroraColors.auroraTeal.withOpacity(0.15),
                         ),
-                        child: const Icon(Icons.add_rounded,
+                        child: Icon(Icons.add_rounded,
                             color: AuroraColors.auroraTeal, size: 24),
                       ),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -153,7 +153,7 @@ class _BookClubScreenState extends ConsumerState<BookClubScreen> {
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right_rounded,
+                      Icon(Icons.chevron_right_rounded,
                           color: AuroraColors.textTertiary),
                     ],
                   ),
@@ -163,7 +163,7 @@ class _BookClubScreenState extends ConsumerState<BookClubScreen> {
                 if (clubs.isEmpty)
                   _buildEmptyState()
                 else ...[
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: 12),
                     child: Text(
                       'Your Clubs',
@@ -192,7 +192,7 @@ class _BookClubScreenState extends ConsumerState<BookClubScreen> {
           Icon(Icons.groups_outlined,
               color: AuroraColors.textTertiary.withOpacity(0.5), size: 56),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'No clubs yet',
             style: TextStyle(
               color: AuroraColors.textSecondary,
@@ -200,7 +200,7 @@ class _BookClubScreenState extends ConsumerState<BookClubScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Create a club or join one to start reading together.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -259,7 +259,7 @@ class _ClubCard extends ConsumerWidget {
                     children: [
                       Text(
                         club.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AuroraColors.textPrimary,
                           fontWeight: FontWeight.w600,
                           fontSize: 16,
@@ -268,12 +268,12 @@ class _ClubCard extends ConsumerWidget {
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          const Icon(Icons.people_rounded,
+                          Icon(Icons.people_rounded,
                               color: AuroraColors.textTertiary, size: 14),
                           const SizedBox(width: 4),
                           Text(
                             '${club.memberCount} members',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textTertiary,
                               fontSize: 12,
                             ),
@@ -283,7 +283,7 @@ class _ClubCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded,
+                Icon(Icons.chevron_right_rounded,
                     color: AuroraColors.textTertiary),
               ],
             ),
@@ -312,11 +312,11 @@ class _ClubCard extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Currently Reading',
                             style: TextStyle(
                               color: AuroraColors.textTertiary,
-                              fontSize: 10,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.5,
                             ),
@@ -324,7 +324,7 @@ class _ClubCard extends ConsumerWidget {
                           const SizedBox(height: 2),
                           Text(
                             club.currentBookTitle!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textPrimary,
                               fontWeight: FontWeight.w500,
                               fontSize: 13,
@@ -333,9 +333,9 @@ class _ClubCard extends ConsumerWidget {
                           if (club.currentBookAuthor != null)
                             Text(
                               club.currentBookAuthor!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AuroraColors.textSecondary,
-                                fontSize: 11,
+                                fontSize: 13,
                               ),
                             ),
                           if (club.schedule != null) ...[
@@ -346,7 +346,7 @@ class _ClubCard extends ConsumerWidget {
                                 value: _scheduleProgress(club.schedule!),
                                 minHeight: 3,
                                 backgroundColor: AuroraColors.surface,
-                                valueColor: const AlwaysStoppedAnimation(
+                                valueColor: AlwaysStoppedAnimation(
                                     AuroraColors.auroraGreen),
                               ),
                             ),

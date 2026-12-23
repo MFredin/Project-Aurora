@@ -35,7 +35,7 @@ class _SocialFeedScreenState extends ConsumerState<SocialFeedScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AuroraColors.surfaceElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: const Text(
+        title: Text(
           'Recommend a Book',
           style: TextStyle(color: AuroraColors.textPrimary),
         ),
@@ -55,7 +55,7 @@ class _SocialFeedScreenState extends ConsumerState<SocialFeedScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel',
+            child: Text('Cancel',
                 style: TextStyle(color: AuroraColors.textSecondary)),
           ),
           TextButton(
@@ -79,7 +79,7 @@ class _SocialFeedScreenState extends ConsumerState<SocialFeedScreen> {
                 );
               }
             },
-            child: const Text('Share',
+            child: Text('Share',
                 style: TextStyle(color: AuroraColors.auroraTeal)),
           ),
         ],
@@ -92,10 +92,10 @@ class _SocialFeedScreenState extends ConsumerState<SocialFeedScreen> {
     return TextField(
       controller: controller,
       maxLines: maxLines,
-      style: const TextStyle(color: AuroraColors.textPrimary),
+      style: TextStyle(color: AuroraColors.textPrimary),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: AuroraColors.textTertiary),
+        hintStyle: TextStyle(color: AuroraColors.textTertiary),
         filled: true,
         fillColor: AuroraColors.surface,
         border: OutlineInputBorder(
@@ -115,11 +115,11 @@ class _SocialFeedScreenState extends ConsumerState<SocialFeedScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: const Text('Social',
+          title: Text('Social',
               style: TextStyle(color: AuroraColors.textPrimary)),
           actions: [
             IconButton(
-              icon: const Icon(Icons.group_rounded,
+              icon: Icon(Icons.group_rounded,
                   color: AuroraColors.textSecondary),
               tooltip: 'Book Clubs',
               onPressed: () => context.push('/clubs'),
@@ -130,7 +130,7 @@ class _SocialFeedScreenState extends ConsumerState<SocialFeedScreen> {
           backgroundColor: AuroraColors.auroraTeal,
           onPressed: _showRecommendDialog,
           child:
-              const Icon(Icons.auto_stories_rounded, color: Color(0xFFF0E8D8)),
+              Icon(Icons.auto_stories_rounded, color: AuroraColors.onAccent),
         ),
         body: Center(
           child: ConstrainedBox(
@@ -164,7 +164,7 @@ class _SocialFeedScreenState extends ConsumerState<SocialFeedScreen> {
             Icon(Icons.people_outline_rounded,
                 color: AuroraColors.textTertiary.withOpacity(0.5), size: 64),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Follow readers to see their activity',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -173,7 +173,7 @@ class _SocialFeedScreenState extends ConsumerState<SocialFeedScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'When people you follow rate, review, or finish books, it will appear here.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -291,7 +291,7 @@ class _FeedItemCardState extends State<_FeedItemCard> {
                           children: [
                             TextSpan(
                               text: item.userName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AuroraColors.textPrimary,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
@@ -299,7 +299,7 @@ class _FeedItemCardState extends State<_FeedItemCard> {
                             ),
                             TextSpan(
                               text: ' ${item.type.label} ',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AuroraColors.textSecondary,
                                 fontSize: 14,
                               ),
@@ -319,7 +319,7 @@ class _FeedItemCardState extends State<_FeedItemCard> {
                           Expanded(
                             child: Text(
                               item.bookTitle,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AuroraColors.textPrimary,
                                 fontWeight: FontWeight.w500,
                                 fontSize: 13,
@@ -333,7 +333,7 @@ class _FeedItemCardState extends State<_FeedItemCard> {
                           padding: const EdgeInsets.only(left: 20),
                           child: Text(
                             'by ${item.bookAuthor}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AuroraColors.textTertiary,
                               fontSize: 12,
                             ),
@@ -345,12 +345,12 @@ class _FeedItemCardState extends State<_FeedItemCard> {
                           padding: const EdgeInsets.only(left: 20, top: 2),
                           child: Row(
                             children: [
-                              const Icon(Icons.star_rounded,
+                              Icon(Icons.star_rounded,
                                   color: AuroraColors.manuscriptGold, size: 14),
                               const SizedBox(width: 4),
                               Text(
                                 item.detail!,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AuroraColors.manuscriptGold,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -365,9 +365,9 @@ class _FeedItemCardState extends State<_FeedItemCard> {
                 // Timestamp
                 Text(
                   _timeAgo(item.timestamp),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
-                    fontSize: 11,
+                    fontSize: 13,
                   ),
                 ),
               ],
@@ -402,7 +402,7 @@ class _FeedItemCardState extends State<_FeedItemCard> {
                   'Tap to read more',
                   style: TextStyle(
                     color: AuroraColors.textTertiary.withOpacity(0.6),
-                    fontSize: 11,
+                    fontSize: 13,
                   ),
                 ),
               ),

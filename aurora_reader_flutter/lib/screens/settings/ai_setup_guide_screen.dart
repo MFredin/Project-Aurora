@@ -24,7 +24,7 @@ class AiSetupGuideScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  const Text(
+                  Text(
                     'Connect an AI provider to unlock intelligent reading features — '
                     'ask questions about your books, get chapter summaries, '
                     'explore themes, and build a knowledge graph from your reading.',
@@ -43,7 +43,7 @@ class AiSetupGuideScreen extends StatelessWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Edda sends book context and your questions directly to the provider you choose. '
+                            'Ravnory sends book context and your questions directly to the provider you choose. '
                             'Your API key is stored only on this device.',
                             style: TextStyle(
                               color: AuroraColors.textSecondary,
@@ -64,7 +64,7 @@ class AiSetupGuideScreen extends StatelessWidget {
                     steps: const [
                       'Go to console.anthropic.com and create an account',
                       'Navigate to API Keys in your dashboard',
-                      'Click "Create Key" and give it a name (e.g. "Edda")',
+                      'Click "Create Key" and give it a name (e.g. "Ravnory")',
                       'Copy the key — it starts with sk-ant-...',
                       'Paste it into Settings → AI Companion → API Key',
                     ],
@@ -113,7 +113,7 @@ class AiSetupGuideScreen extends StatelessWidget {
                         _buildFeatureRow(
                           icon: Icons.chat_bubble_outline_rounded,
                           title: 'Ask Questions',
-                          description: 'Edda sends the current chapter text along with your question '
+                          description: 'Ravnory sends the current chapter text along with your question '
                               'so the AI can give contextual, accurate answers.',
                         ),
                         const SizedBox(height: 16),
@@ -155,7 +155,7 @@ class AiSetupGuideScreen extends StatelessWidget {
                   AuroraCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Text(
                           'Each AI feature sends a small amount of text to your chosen provider. '
                           'Typical usage while reading costs less than a few cents per session. '
@@ -168,7 +168,7 @@ class AiSetupGuideScreen extends StatelessWidget {
                         ),
                         SizedBox(height: 12),
                         Text(
-                          'Edda never sends your full library — only the relevant chapter or '
+                          'Ravnory never sends your full library — only the relevant chapter or '
                           'passage needed to answer your question.',
                           style: TextStyle(
                             color: AuroraColors.textSecondary,
@@ -192,7 +192,7 @@ class AiSetupGuideScreen extends StatelessWidget {
   static Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         color: AuroraColors.textTertiary,
         fontSize: 12,
         fontWeight: FontWeight.w600,
@@ -264,7 +264,7 @@ class AiSetupGuideScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           step,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AuroraColors.textSecondary,
                             fontSize: 14,
                             height: 1.5,
@@ -311,7 +311,7 @@ class AiSetupGuideScreen extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -320,7 +320,7 @@ class AiSetupGuideScreen extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 description,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.textSecondary,
                   fontSize: 13,
                   height: 1.5,

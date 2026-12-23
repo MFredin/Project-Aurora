@@ -150,7 +150,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
           SnackBar(
             content: Text(
               'Imported "${result.metadata.title}"',
-              style: const TextStyle(color: AuroraColors.textPrimary),
+              style: TextStyle(color: AuroraColors.textPrimary),
             ),
             backgroundColor: AuroraColors.surfaceElevated,
             behavior: SnackBarBehavior.floating,
@@ -188,7 +188,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AuroraColors.deepSpace,
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -198,7 +198,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
           _buildHeader(),
           _buildSearchBar(),
           if (_folderStack.isNotEmpty && !_searching) _buildBreadcrumb(),
-          const Divider(color: Color(0xFF252E27), height: 1),
+          Divider(color: AuroraColors.border, height: 1),
           Expanded(child: _buildBody()),
         ],
       ),
@@ -226,14 +226,14 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
         children: [
           if (_folderStack.isNotEmpty || _searching)
             IconButton(
-              icon: const Icon(Icons.arrow_back_rounded,
+              icon: Icon(Icons.arrow_back_rounded,
                   color: AuroraColors.textSecondary, size: 22),
               onPressed: _goBack,
             ),
           Expanded(
             child: Text(
               _searching ? 'Search Results' : _currentFolderName,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -241,7 +241,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.close_rounded,
+            icon: Icon(Icons.close_rounded,
                 color: AuroraColors.textSecondary, size: 22),
             onPressed: () => Navigator.of(context).pop(),
           ),
@@ -257,17 +257,17 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
         decoration: BoxDecoration(
           color: AuroraColors.surface.withOpacity(0.75),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFF252E27), width: 0.5),
+          border: Border.all(color: AuroraColors.border, width: 0.5),
         ),
         child: TextField(
           controller: _searchController,
-          style: const TextStyle(color: AuroraColors.textPrimary, fontSize: 14),
+          style: TextStyle(color: AuroraColors.textPrimary, fontSize: 14),
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.search_rounded,
+            prefixIcon: Icon(Icons.search_rounded,
                 color: AuroraColors.textTertiary, size: 20),
             suffixIcon: _searchController.text.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear_rounded,
+                    icon: Icon(Icons.clear_rounded,
                         color: AuroraColors.textTertiary, size: 18),
                     onPressed: () {
                       _searchController.clear();
@@ -277,7 +277,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
                   )
                 : null,
             hintText: 'Search ebooks in Drive...',
-            hintStyle: const TextStyle(color: AuroraColors.textTertiary, fontSize: 14),
+            hintStyle: TextStyle(color: AuroraColors.textTertiary, fontSize: 14),
             border: InputBorder.none,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
@@ -298,7 +298,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
           children: [
             GestureDetector(
               onTap: _goToRoot,
-              child: const Text(
+              child: Text(
                 'My Drive',
                 style: TextStyle(
                   color: AuroraColors.auroraTeal,
@@ -308,7 +308,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
               ),
             ),
             for (var i = 0; i < _folderStack.length; i++) ...[
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
                   '/',
@@ -342,7 +342,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(
+      return Center(
         child: SizedBox(
           width: 24,
           height: 24,
@@ -361,13 +361,13 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded,
+              Icon(Icons.error_outline_rounded,
                   color: AuroraColors.auroraWarm, size: 40),
               const SizedBox(height: 12),
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AuroraColors.textSecondary,
                   fontSize: 14,
                 ),
@@ -375,7 +375,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
               const SizedBox(height: 16),
               TextButton(
                 onPressed: _loadFiles,
-                child: const Text(
+                child: Text(
                   'Try Again',
                   style: TextStyle(color: AuroraColors.auroraTeal),
                 ),
@@ -399,13 +399,13 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
             const SizedBox(height: 12),
             Text(
               _searching ? 'No ebooks found' : 'No ebooks in this folder',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AuroraColors.textSecondary,
                 fontSize: 14,
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Supported: EPUB, PDF, TXT, MOBI, AZW, FB2',
               style: TextStyle(
                 color: AuroraColors.textTertiary,
@@ -421,7 +421,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: _files.length,
       separatorBuilder: (_, __) =>
-          const Divider(color: Color(0xFF1A201C), height: 1, indent: 64),
+          Divider(color: AuroraColors.deepSpace, height: 1, indent: 64),
       itemBuilder: (context, index) {
         final file = _files[index];
         final isDownloading = _downloading == file.id;
@@ -448,7 +448,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
           ),
           title: Text(
             file.name,
-            style: const TextStyle(
+            style: TextStyle(
               color: AuroraColors.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w500,
@@ -460,16 +460,16 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
               ? null
               : Text(
                   '${file.sizeLabel}${file.modifiedTime != null ? '  •  ${_formatDate(file.modifiedTime!)}' : ''}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AuroraColors.textTertiary,
                     fontSize: 12,
                   ),
                 ),
           trailing: file.isFolder
-              ? const Icon(Icons.chevron_right_rounded,
+              ? Icon(Icons.chevron_right_rounded,
                   color: AuroraColors.textTertiary, size: 20)
               : isDownloading
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
@@ -477,7 +477,7 @@ class _DriveFilePickerState extends ConsumerState<DriveFilePicker> {
                         color: AuroraColors.auroraTeal,
                       ),
                     )
-                  : const Icon(Icons.download_rounded,
+                  : Icon(Icons.download_rounded,
                       color: AuroraColors.auroraTeal, size: 20),
           onTap: isDownloading
               ? null

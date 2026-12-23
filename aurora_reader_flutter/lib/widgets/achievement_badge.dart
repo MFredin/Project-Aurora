@@ -8,19 +8,20 @@ class AchievementBadge extends StatelessWidget {
   final String title;
   final bool isUnlocked;
   final double progress;
-  final Color color;
+  final Color? color;
 
-  const AchievementBadge({
+  AchievementBadge({
     super.key,
     required this.icon,
     required this.title,
     this.isUnlocked = false,
     this.progress = 0.0,
-    this.color = AuroraColors.auroraTeal,
+    this.color,
   });
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AuroraColors.auroraTeal;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -83,7 +84,7 @@ class AchievementBadge extends StatelessWidget {
                         width: 1.5,
                       ),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.lock_rounded,
                       color: AuroraColors.textTertiary,
                       size: 10,
@@ -103,7 +104,7 @@ class AchievementBadge extends StatelessWidget {
             color: isUnlocked
                 ? AuroraColors.textPrimary
                 : AuroraColors.textTertiary,
-            fontSize: 11,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
         ),
