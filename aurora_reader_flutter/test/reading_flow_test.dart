@@ -10,6 +10,15 @@ import 'package:aurora_reader/core/data/book_repository.dart';
 import 'package:aurora_reader/core/data/models.dart';
 import 'package:aurora_reader/core/router/app_router.dart';
 import 'package:aurora_reader/screens/reader/reader_screen.dart';
+import 'package:aurora_reader/services/dictionary/dictionary_service.dart';
+
+class _Dictionary implements DictionaryService {
+  @override
+  Future<DictionaryEntry?> lookup(String word) async =>
+      DictionaryEntry(word: word, definitions: const [
+        WordDefinition(definition: 'the first letter', partOfSpeech: 'noun'),
+      ]);
+}
 
 Box get _box => Hive.box('aurora_reader');
 
@@ -173,6 +182,74 @@ void main() {
     }
     expect(marked, [(second, 'word')]);
     await _close(t);
+  });
+
+  testWidgets('visiting a highlight keeps your place until you choose to move',
+      (t) async {
+    await _seed(
+      t,
+      progress: const ReadingProgressModel(
+          currentChapter: 4, scrollFraction: 0.5),
+      highlights: [
+        HighlightModel(
+            id: 'h',
+            bookId: 'b',
+            highlightedText: 'alpha',
+            chapterIndex: 1,
+            startOffset: 0,
+            dateCreated: DateTime(2026)),
+      ],
+    );
+    await t.pumpWidget(const ProviderScope(
+        child: MaterialApp(
+            home: ReaderScreen(bookId: 'b', highlightId: 'h'))));
+    await t.pumpAndSettle();
+    final start = _scroll(t).offset;
+    expect(start, lessThan(_scroll(t).position.maxScrollExtent / 2));
+    _scroll(t).jumpTo(start + 200);
+    await t.pump(const Duration(seconds: 3));
+    expect(_storedBook['progress']['currentChapter'], 4);
+
+    await t.tap(find.text('Read from here'));
+    await t.pump();
+    expect(_storedBook['progress']['currentChapter'], 1);
+    expect(find.text('Read from here'), findsNothing);
+    await t.pumpWidget(
+        const ProviderScope(child: MaterialApp(home: SizedBox())));
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('defining a selected word saves it to the vocabulary', (t) async {
+    await _seed(t);
+    await t.pumpWidget(ProviderScope(
+      overrides: [
+        dictionaryServiceProvider.overrideWithValue(_Dictionary()),
+      ],
+      child: const MaterialApp(home: ReaderScreen(bookId: 'b')),
+    ));
+    await t.pumpAndSettle();
+
+    final text = t.widget<SelectableText>(find.byType(SelectableText).first);
+    final plain = text.textSpan!.toPlainText();
+    final at = plain.indexOf('alpha');
+    text.onSelectionChanged!(
+        TextSelection(baseOffset: at, extentOffset: at + 5),
+        SelectionChangedCause.longPress);
+    await t.pump();
+    await t.tap(find.byTooltip('Define'));
+    await t.pumpAndSettle();
+
+    expect(find.text('noun · the first letter'), findsOneWidget);
+    final words = jsonDecode(_box.get('vocabulary') as String) as List;
+    expect(words.single['word'], 'alpha');
+    expect(words.single['context'], contains('alpha beta 0'));
+    await t.pumpWidget(ProviderScope(
+      overrides: [
+        dictionaryServiceProvider.overrideWithValue(_Dictionary()),
+      ],
+      child: const MaterialApp(home: SizedBox()),
+    ));
+    await t.pumpAndSettle();
   });
 
   testWidgets('onboarding shows on first visit only', (t) async {

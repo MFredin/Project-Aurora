@@ -18,11 +18,12 @@ class KnowledgeScreen extends ConsumerStatefulWidget {
 class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  String _query = '';
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 2, vsync: this);
   }
 
   @override
@@ -35,26 +36,6 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
   Widget build(BuildContext context) {
     final books = ref.watch(bookRepositoryProvider);
     final vocabulary = ref.watch(vocabularyRepositoryProvider);
-
-    // Aggregate mood distribution from real books
-    final moodCounts = <String, int>{};
-    for (final book in books) {
-      for (final mood in book.moods) {
-        moodCounts[mood] = (moodCounts[mood] ?? 0) + 1;
-      }
-    }
-    final sortedMoods = moodCounts.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    // Aggregate custom tags from real books
-    final tagCounts = <String, int>{};
-    for (final book in books) {
-      for (final tag in book.customTags) {
-        tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
-      }
-    }
-    final sortedTags = tagCounts.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
 
     // Collect all highlights across books, newest first
     final allHighlights = <({BookModel book, HighlightModel highlight})>[];
@@ -97,6 +78,8 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                       ),
                     ),
                   ),
+                  if (allHighlights.isNotEmpty)
+                    _buildDailyReviewCard(allHighlights.length),
                   TabBar(
                     controller: _tabController,
                     indicatorColor: AuroraColors.auroraTeal,
@@ -104,18 +87,16 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                     unselectedLabelColor: AuroraColors.textTertiary,
                     indicatorSize: TabBarIndicatorSize.label,
                     tabs: const [
-                      Tab(text: 'Insights'),
-                      Tab(text: 'Vocabulary'),
                       Tab(text: 'Highlights'),
+                      Tab(text: 'Vocabulary'),
                     ],
                   ),
                   Expanded(
                     child: TabBarView(
                       controller: _tabController,
                       children: [
-                        _buildInsightsTab(sortedMoods, sortedTags, books),
-                        _buildVocabularyTab(vocabulary),
                         _buildHighlightsTab(allHighlights),
+                        _buildVocabularyTab(vocabulary),
                       ],
                     ),
                   ),
@@ -147,7 +128,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
             ),
             const SizedBox(height: 24),
             Text(
-              'Your knowledge archive is empty',
+              'Nothing to remember yet',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AuroraColors.textPrimary,
@@ -157,7 +138,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
             ),
             const SizedBox(height: 12),
             Text(
-              'As you read and highlight, your personal knowledge archive grows here — moods, vocabulary, and your best passages.',
+              'Highlight a passage or look up a word while you read, and it returns to you here.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AuroraColors.textSecondary,
@@ -177,240 +158,42 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
     );
   }
 
-  Widget _buildInsightsTab(
-    List<MapEntry<String, int>> moods,
-    List<MapEntry<String, int>> tags,
-    List<BookModel> books,
-  ) {
-    final hasMoods = moods.isNotEmpty;
-    final hasTags = tags.isNotEmpty;
-    final totalTagged = books.where((b) => b.moods.isNotEmpty).length;
-
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        // Reading moods card
-        AuroraCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+  Widget _buildDailyReviewCard(int count) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      child: AuroraCard(
+        onTap: () => context.push('/daily-review'),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.mood_rounded,
-                      color: AuroraColors.auroraTeal, size: 20),
-                  const SizedBox(width: 8),
                   Text(
-                    'Reading Moods',
+                    'Daily Review',
                     style: TextStyle(
+                      fontFamily: RavnoryTokens.fontDisplay,
                       color: AuroraColors.textPrimary,
-                      fontSize: 16,
+                      fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const Spacer(),
                   Text(
-                    '$totalTagged books tagged',
+                    count == 1
+                        ? 'Revisit your highlight'
+                        : 'Revisit your $count highlights',
                     style: TextStyle(
-                      color: AuroraColors.textTertiary,
-                      fontSize: 12,
-                    ),
+                        color: AuroraColors.textSecondary, fontSize: 13),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              if (!hasMoods)
-                Text(
-                  'Open a book\'s detail page and add mood tags to see your reading personality here.',
-                  style: TextStyle(
-                      color: AuroraColors.textSecondary,
-                      fontSize: 13,
-                      height: 1.4),
-                )
-              else ...[
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: moods.map((e) {
-                    final color = _moodColor(e.key);
-                    return Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: color.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: color.withOpacity(0.35)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                                color: color, shape: BoxShape.circle),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(e.key,
-                              style: TextStyle(
-                                  color: color,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600)),
-                          const SizedBox(width: 4),
-                          Text('${e.value}',
-                              style: TextStyle(
-                                  color: color.withOpacity(0.7), fontSize: 13)),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 16),
-                ...moods.take(5).map((e) {
-                  final color = _moodColor(e.key);
-                  final max = moods.first.value;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 90,
-                          child: Text(e.key,
-                              style: TextStyle(
-                                  color: AuroraColors.textSecondary,
-                                  fontSize: 12)),
-                        ),
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(3),
-                            child: LinearProgressIndicator(
-                              value: e.value / max,
-                              minHeight: 6,
-                              backgroundColor: AuroraColors.surface,
-                              valueColor: AlwaysStoppedAnimation(color),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text('${e.value}',
-                            style: TextStyle(
-                                color: AuroraColors.textTertiary, fontSize: 13)),
-                      ],
-                    ),
-                  );
-                }),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Custom tags
-        if (hasTags) ...[
-          AuroraCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.label_outline_rounded,
-                        color: AuroraColors.manuscriptGold, size: 20),
-                    SizedBox(width: 8),
-                    Text(
-                      'Your Tags',
-                      style: TextStyle(
-                        color: AuroraColors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: tags.take(20).map((e) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: AuroraColors.manuscriptGold.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                            color:
-                                AuroraColors.manuscriptGold.withOpacity(0.3)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(e.key,
-                              style: TextStyle(
-                                  color: AuroraColors.manuscriptGold,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500)),
-                          const SizedBox(width: 4),
-                          Text('${e.value}',
-                              style: TextStyle(
-                                  color: AuroraColors.manuscriptGold
-                                      .withOpacity(0.6),
-                                  fontSize: 13)),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
             ),
-          ),
-          const SizedBox(height: 16),
-        ],
-
-        // Reading Intelligence — coming soon
-        AuroraCard(
-          child: Column(
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AuroraColors.auroraTeal.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  'Coming Soon',
-                  style: TextStyle(
-                    color: AuroraColors.auroraTeal,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Icon(Icons.hub_rounded,
-                  color: AuroraColors.auroraTeal, size: 36),
-              const SizedBox(height: 8),
-              Text(
-                'Reading Intelligence',
-                style: TextStyle(
-                  color: AuroraColors.textPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'AI-powered theme extraction, cross-book concept linking, and a visual knowledge graph are coming in a future update.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AuroraColors.textSecondary,
-                  fontSize: 13,
-                  height: 1.4,
-                ),
-              ),
-            ],
-          ),
+            Icon(Icons.chevron_right_rounded,
+                color: AuroraColors.textSecondary),
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -435,20 +218,13 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
               ),
               const SizedBox(height: 8),
               Text(
-                'Words you look up while reading will appear here for review and mastery.',
+                'Select a word while reading and tap Define. It is saved here.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AuroraColors.textSecondary,
                   fontSize: 14,
                   height: 1.4,
                 ),
-              ),
-              const SizedBox(height: 24),
-              AuroraButton(
-                label: 'Review Vocabulary',
-                icon: Icons.quiz_rounded,
-                compact: true,
-                onPressed: () => context.push('/vocabulary'),
               ),
             ],
           ),
@@ -458,10 +234,20 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
 
     return ListView.separated(
       padding: const EdgeInsets.all(20),
-      itemCount: words.length,
+      itemCount: words.length + 1,
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
-        final word = words[index];
+        if (index == 0) {
+          return Align(
+            alignment: Alignment.centerLeft,
+            child: AuroraButton(
+              label: 'Practise words',
+              compact: true,
+              onPressed: () => context.push('/vocabulary'),
+            ),
+          );
+        }
+        final word = words[index - 1];
         return AuroraCard(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -477,16 +263,12 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const Spacer(),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AuroraColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                  const SizedBox(width: 12),
+                  Expanded(
                     child: Text(
                       word.bookTitle,
+                      textAlign: TextAlign.right,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           color: AuroraColors.textTertiary, fontSize: 13),
                     ),
@@ -562,42 +344,70 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
       );
     }
 
+    final query = _query.trim().toLowerCase();
+    final shown = [
+      for (final e in highlights)
+        if (query.isEmpty ||
+            '${e.highlight.highlightedText}\n${e.highlight.note}\n${e.book.title}'
+                .toLowerCase()
+                .contains(query))
+          e,
+    ];
+
     return ListView.separated(
       padding: const EdgeInsets.all(20),
-      itemCount: highlights.length,
+      itemCount: shown.length + 1,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final entry = highlights[index];
+        if (index == 0) {
+          return Column(
+            children: [
+              TextFormField(
+                initialValue: _query,
+                onChanged: (v) => setState(() => _query = v),
+                style: TextStyle(color: AuroraColors.textPrimary),
+                decoration: const InputDecoration(
+                  hintText: 'Search highlights...',
+                  prefixIcon: Icon(Icons.search_rounded),
+                ),
+              ),
+              if (shown.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: Text('No highlights match.',
+                      style: TextStyle(color: AuroraColors.textSecondary)),
+                ),
+            ],
+          );
+        }
+        final entry = shown[index - 1];
         final h = entry.highlight;
-        final color = _highlightColor(h.colorName);
+        final color = RavnoryTokens.highlights[h.colorName] ??
+            RavnoryTokens.highlightOchre;
         return AuroraCard(
+          onTap: () => context.push(entry.book.chapters.isEmpty
+              ? '/book/${entry.book.id}'
+              : Uri(
+                  path: '/reader/${entry.book.id}',
+                  queryParameters: {'highlight': h.id}).toString()),
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 3,
-                    decoration: BoxDecoration(
-                      color: color,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
+              Container(
+                padding: const EdgeInsets.only(left: 12),
+                decoration: BoxDecoration(
+                  border: Border(left: BorderSide(color: color, width: 3)),
+                ),
+                child: Text(
+                  '“${h.highlightedText}”',
+                  style: TextStyle(
+                    fontFamily: RavnoryTokens.fontReading,
+                    color: AuroraColors.textPrimary,
+                    fontSize: 17,
+                    height: 1.5,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      '"${h.highlightedText}"',
-                      style: TextStyle(
-                        color: AuroraColors.textPrimary,
-                        fontSize: 15,
-                        fontStyle: FontStyle.italic,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
               if (h.note.isNotEmpty) ...[
                 const SizedBox(height: 8),
@@ -639,56 +449,6 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen>
         );
       },
     );
-  }
-
-  Color _moodColor(String mood) {
-    switch (mood) {
-      case BookMood.adventurous:
-        return AuroraColors.auroraWarm;
-      case BookMood.dark:
-        return AuroraColors.auroraPurple;
-      case BookMood.emotional:
-        return AuroraColors.auroraPink;
-      case BookMood.hopeful:
-        return AuroraColors.auroraGreen;
-      case BookMood.funny:
-        return AuroraColors.manuscriptGold;
-      case BookMood.tense:
-        return AuroraColors.auroraWarm;
-      case BookMood.inspiring:
-        return AuroraColors.auroraTeal;
-      case BookMood.reflective:
-        return AuroraColors.auroraPurple;
-      case BookMood.romantic:
-        return AuroraColors.auroraPink;
-      case BookMood.mysterious:
-        return AuroraColors.auroraPurple;
-      case BookMood.lighthearted:
-        return AuroraColors.auroraGreen;
-      case BookMood.melancholic:
-        return AuroraColors.auroraBlue;
-      default:
-        return AuroraColors.auroraTeal;
-    }
-  }
-
-  Color _highlightColor(String colorName) {
-    switch (colorName) {
-      case 'auroraTeal':
-        return AuroraColors.auroraTeal;
-      case 'auroraGreen':
-        return AuroraColors.auroraGreen;
-      case 'auroraPurple':
-        return AuroraColors.auroraPurple;
-      case 'manuscriptGold':
-        return AuroraColors.manuscriptGold;
-      case 'auroraWarm':
-        return AuroraColors.auroraWarm;
-      case 'auroraPink':
-        return AuroraColors.auroraPink;
-      default:
-        return AuroraColors.auroraTeal;
-    }
   }
 
   String _formatDate(DateTime date) {
