@@ -50,18 +50,6 @@ class RavnoryPalette {
     success: Color(0xFF9DBA7E),
     danger: Color(0xFFF08A80),
   );
-  static const night = RavnoryPalette(
-    background: Color(0xFF0C1116),
-    surface: Color(0xFF171E22),
-    text: Color(0xFFEAE3D2),
-    textMuted: Color(0xFFA9B1A8),
-    accent: Color(0xFFD6A847),
-    onAccent: Color(0xFF14100A),
-    border: Color(0xFF2C373B),
-    ornament: Color(0xFF5FB59A),
-    success: Color(0xFF5FB59A),
-    danger: Color(0xFFF08A80),
-  );
 }
 
 abstract final class RavnoryTokens {

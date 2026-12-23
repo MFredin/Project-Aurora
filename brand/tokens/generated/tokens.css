@@ -57,15 +57,3 @@
   --rv-success: #9DBA7E;
   --rv-danger: #F08A80;
 }
-[data-theme="night"] {
-  --rv-background: #0C1116;
-  --rv-surface: #171E22;
-  --rv-text: #EAE3D2;
-  --rv-text-muted: #A9B1A8;
-  --rv-accent: #D6A847;
-  --rv-on-accent: #14100A;
-  --rv-border: #2C373B;
-  --rv-ornament: #5FB59A;
-  --rv-success: #5FB59A;
-  --rv-danger: #F08A80;
-}

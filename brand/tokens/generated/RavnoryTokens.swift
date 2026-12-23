@@ -29,18 +29,6 @@ enum Ravnory {
         static let success = hex(0x9DBA7E)
         static let danger = hex(0xF08A80)
     }
-    enum Night {
-        static let background = hex(0x0C1116)
-        static let surface = hex(0x171E22)
-        static let text = hex(0xEAE3D2)
-        static let textMuted = hex(0xA9B1A8)
-        static let accent = hex(0xD6A847)
-        static let onAccent = hex(0x14100A)
-        static let border = hex(0x2C373B)
-        static let ornament = hex(0x5FB59A)
-        static let success = hex(0x5FB59A)
-        static let danger = hex(0xF08A80)
-    }
     enum Highlight {
         static let ochre = hex(0xD9A62E)
         static let moss = hex(0x7E9A4A)
