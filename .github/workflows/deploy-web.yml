@@ -45,8 +45,7 @@ jobs:
         run: |
           flutter build web \
             --release \
-            --base-href "/Project-Aurora/" \
-            --web-renderer canvaskit
+            --base-href "/Project-Aurora/"
 
       - name: Upload Flutter artifact
         uses: actions/upload-artifact@v4
