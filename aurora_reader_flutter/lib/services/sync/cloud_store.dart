@@ -34,6 +34,12 @@ abstract class CloudStore {
   Future<void> upload(String path, Uint8List bytes);
   Future<Uint8List> download(String path);
   Future<void> remove(String path);
+
+  /// Deletes everything stored for the account, and refuses further uploads.
+  Future<void> wipe();
+
+  /// Undoes the refusal, when the account is to be kept after all.
+  Future<void> allowUploads();
 }
 
 class FirebaseCloudStore implements CloudStore {
@@ -81,6 +87,10 @@ class FirebaseCloudStore implements CloudStore {
 
   @override
   Future<void> upload(String path, Uint8List bytes) async {
+    final marker = await _deleted
+        .get(const GetOptions(source: Source.server))
+        .timeout(_quick);
+    if (marker.exists) throw StateError('This account has been deleted.');
     await _file(path).putData(bytes).timeout(_slow);
   }
 
@@ -99,4 +109,39 @@ class FirebaseCloudStore implements CloudStore {
       if (e.code != 'object-not-found') rethrow;
     }
   }
+
+  DocumentReference<Map<String, dynamic>> get _deleted =>
+      FirebaseFirestore.instance.doc('deleted/$uid');
+
+  @override
+  Future<void> wipe() async {
+    await _deleted.set({'at': FieldValue.serverTimestamp()}).timeout(_quick);
+    await _removeAll(_file('books'));
+    final docs = (await _records
+            .get(const GetOptions(source: Source.server))
+            .timeout(_quick))
+        .docs;
+    // A batch holds at most 500 writes.
+    for (var i = 0; i < docs.length; i += 500) {
+      final batch = FirebaseFirestore.instance.batch();
+      for (final doc in docs.skip(i).take(500)) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit().timeout(_quick);
+    }
+  }
+
+  /// Deletes every file under a folder, including any no record points to.
+  Future<void> _removeAll(Reference folder) async {
+    final list = await folder.listAll().timeout(_quick);
+    for (final file in list.items) {
+      await file.delete().timeout(_quick);
+    }
+    for (final inner in list.prefixes) {
+      await _removeAll(inner);
+    }
+  }
+
+  @override
+  Future<void> allowUploads() => _deleted.delete().timeout(_quick);
 }

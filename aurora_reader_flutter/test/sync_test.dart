@@ -29,6 +29,19 @@ class FakeCloud implements CloudStore {
       failDownloads ? throw StateError('offline') : files[path]!;
   @override
   Future<void> remove(String path) async => files.remove(path);
+
+  bool refusingUploads = false;
+  bool failWipe = false;
+  @override
+  Future<void> wipe() async {
+    refusingUploads = true;
+    files.clear();
+    if (failWipe) throw StateError('offline');
+    records.clear();
+  }
+
+  @override
+  Future<void> allowUploads() async => refusingUploads = false;
 }
 
 void main() {

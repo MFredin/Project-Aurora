@@ -1,3 +1,4 @@
+import '../../widgets/delete_account_dialog.dart';
 import '../../providers/sync_provider.dart';
 import 'dart:convert';
 
@@ -457,6 +458,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ],
               ),
+            ),
+          ),
+          _divider(),
+          _buildNavRow(
+            icon: Icons.delete_forever_rounded,
+            label: 'Delete account and data',
+            onTap: () => showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (_) => const DeleteAccountDialog(),
             ),
           ),
         ],

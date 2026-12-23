@@ -127,6 +127,32 @@ class FirebaseAuthService implements AuthService {
     }
   }
 
+  @override
+  bool get usesPassword =>
+      _auth.currentUser?.providerData.any((p) => p.providerId == 'password') ??
+      false;
+
+  @override
+  Future<void> reauthenticate({String? password}) async {
+    final user = _auth.currentUser;
+    if (user == null) throw const AuthException('Not signed in.');
+    try {
+      if (usesPassword) {
+        await user.reauthenticateWithCredential(fb.EmailAuthProvider.credential(
+          email: user.email!,
+          password: password ?? '',
+        ));
+      } else if (kIsWeb) {
+        await user.reauthenticateWithPopup(fb.GoogleAuthProvider());
+      } else {
+        await user.reauthenticateWithProvider(fb.GoogleAuthProvider());
+      }
+    } on fb.FirebaseAuthException catch (e) {
+      ErrorLogger.instance.capture(e, source: 'FirebaseAuth.reauthenticate');
+      throw AuthException(_mapFirebaseError(e.code));
+    }
+  }
+
   String _mapFirebaseError(String code) {
     switch (code) {
       case 'email-already-in-use':
