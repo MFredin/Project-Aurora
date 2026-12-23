@@ -48,6 +48,24 @@ class DarkModeNotifier extends Notifier<bool> {
   }
 }
 
+/// Minutes of reading aimed for each day (persisted in Hive).
+final dailyGoalProvider = NotifierProvider<DailyGoalNotifier, int>(
+  DailyGoalNotifier.new,
+);
+
+class DailyGoalNotifier extends Notifier<int> {
+  static const _key = 'daily_goal_minutes';
+  Box get _box => Hive.box('aurora_reader');
+
+  @override
+  int build() => _box.get(_key, defaultValue: 30) as int;
+
+  void set(int minutes) {
+    state = minutes;
+    _box.put(_key, minutes);
+  }
+}
+
 /// Cloud storage service.
 final cloudStorageProvider = Provider<CloudStorageService>((ref) {
   final db = ref.watch(databaseProvider);

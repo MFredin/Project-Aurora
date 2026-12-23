@@ -9,6 +9,7 @@ import '../../core/data/book_repository.dart';
 import '../../core/layout/responsive.dart';
 import '../../core/theme/aurora_theme.dart';
 import '../../core/theme/aurora_widgets.dart';
+import '../../providers/service_providers.dart';
 
 const _weekDayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _monthLabels = [
@@ -25,6 +26,7 @@ class ActivityScreen extends ConsumerStatefulWidget {
 
 class _ActivityScreenState extends ConsumerState<ActivityScreen> {
   String _chartPeriod = 'Week';
+  bool _allAchievements = false;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +54,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final longestStreak = _computeLongestStreak(sessions);
 
     final weeklyMinutes = _computeWeeklyMinutes(sessions, today);
+    final dailyGoal = ref.watch(dailyGoalProvider);
     final monthlyBooksData = _computeMonthlyBooks(books, currentYear);
     final heatmapData = _computeHeatmap(sessions, today);
 
@@ -83,36 +86,13 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 ),
               ),
 
-              // --- Year in Review ---
               SliverToBoxAdapter(
-                child: _buildYearInReviewCard(currentYear),
-              ),
+                  child: _buildTodayReading(
+                      todayMinutes, dailyGoal, currentStreak, longestStreak)),
 
-              // --- NEW: Reading Streak Banner ---
-              SliverToBoxAdapter(
-                child: _buildReadingStreakBanner(currentStreak),
-              ),
-
-              // --- NEW: Annual Reading Goal ---
               SliverToBoxAdapter(
                 child: _buildAnnualGoalCard(goal, currentYear, currentYearBooks),
               ),
-
-              // --- NEW: Reading Stats Summary ---
-              SliverToBoxAdapter(
-                child: _buildReadingStatsSummary(
-                  totalBooksRead: totalBooksRead,
-                  totalReadingSeconds: totalReadingSeconds,
-                  currentYearBooks: currentYearBooks,
-                ),
-              ),
-
-              // Streak + Today summary cards
-              SliverToBoxAdapter(
-                  child: _buildStreakSection(currentStreak, longestStreak, todayMinutes)),
-
-              // Today's reading goal ring (real data)
-              SliverToBoxAdapter(child: _buildTodayReading(todayMinutes)),
 
               // Reading time chart
               SliverToBoxAdapter(
@@ -129,6 +109,10 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               // Achievement badges
               SliverToBoxAdapter(child: _buildAchievements()),
 
+              SliverToBoxAdapter(
+                  child: _buildYearInReviewCard(
+                      currentYear, totalBooksRead, totalReadingSeconds)),
+
               const SliverToBoxAdapter(child: SizedBox(height: 100)),
             ],
           ),
@@ -139,176 +123,41 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     );
   }
 
-  // ── Year in Review Cards ─────────────────────────────
+  // ── Year in Review ──────────────────────────────────────────────────
 
-  Widget _buildYearInReviewCard(int year) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: AuroraCard(
-              onTap: () => context.push('/reading-wrap/$year'),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AuroraColors.manuscriptGold.withOpacity(0.25),
-                          AuroraColors.auroraTeal.withOpacity(0.15),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: ShaderMask(
-                      shaderCallback: (bounds) => LinearGradient(
-                        colors: [
-                          AuroraColors.auroraTeal,
-                          AuroraColors.manuscriptGold,
-                        ],
-                      ).createShader(bounds),
-                      child: const Icon(
-                        Icons.auto_awesome_rounded,
-                        size: 22,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$year in Review',
-                          style: TextStyle(
-                            color: AuroraColors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Your reading wrapped',
-                          style: TextStyle(
-                            color: AuroraColors.textTertiary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: AuroraColors.textTertiary,
-                    size: 20,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── NEW: Reading Streak Banner ──────────────────────────────────────
-
-  Widget _buildReadingStreakBanner(int streak) {
+  Widget _buildYearInReviewCard(int year, int booksRead, int seconds) {
+    final hours = seconds ~/ 3600;
+    final time = hours > 0 ? '$hours h' : '${seconds ~/ 60} min';
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
       child: AuroraCard(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        onTap: () => context.push('/reading-wrap/$year'),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            // Flame icon with warm gradient
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AuroraColors.auroraWarm.withOpacity(0.25),
-                    AuroraColors.auroraTeal.withOpacity(0.15),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: ShaderMask(
-                shaderCallback: (bounds) =>
-                    AuroraColors.warmGradient.createShader(bounds),
-                child: const Icon(
-                  Icons.local_fire_department_rounded,
-                  size: 32,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        '$streak',
-                        style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
-                          color: AuroraColors.textPrimary,
-                          fontSize: 36,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        streak == 1 ? 'day' : 'days',
-                        style: TextStyle(
-                          color: AuroraColors.textSecondary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
                   Text(
-                    streak > 0
-                        ? 'Current reading streak'
-                        : 'Start reading to build your streak!',
+                    '$year in Review',
                     style: TextStyle(
-                      color: AuroraColors.textTertiary,
-                      fontSize: 13,
+                      fontFamily: RavnoryTokens.fontDisplay,
+                      color: AuroraColors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
                     ),
+                  ),
+                  Text(
+                    'All time: $booksRead ${booksRead == 1 ? 'book' : 'books'} finished · $time read',
+                    style: TextStyle(
+                        color: AuroraColors.textSecondary, fontSize: 13),
                   ),
                 ],
               ),
             ),
-            if (streak >= 7)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AuroraColors.auroraWarm.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  streak >= 30 ? 'On fire!' : 'Nice!',
-                  style: TextStyle(
-                    color: AuroraColors.auroraWarm,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+            Icon(Icons.chevron_right_rounded,
+                color: AuroraColors.textSecondary),
           ],
         ),
       ),
@@ -617,217 +466,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
 
   // ── NEW: Reading Stats Summary ──────────────────────────────────────
 
-  Widget _buildReadingStatsSummary({
-    required int totalBooksRead,
-    required int totalReadingSeconds,
-    required int currentYearBooks,
-  }) {
-    final totalHours = totalReadingSeconds ~/ 3600;
-    final totalMinutes = (totalReadingSeconds % 3600) ~/ 60;
-    final timeLabel = totalHours > 0
-        ? '${totalHours}h ${totalMinutes}m'
-        : '${totalMinutes}m';
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      child: Row(
-        children: [
-          _buildStatTile(
-            icon: Icons.check_circle_rounded,
-            iconColor: AuroraColors.auroraGreen,
-            value: '$totalBooksRead',
-            label: 'Total Read',
-          ),
-          const SizedBox(width: 10),
-          _buildStatTile(
-            icon: Icons.schedule_rounded,
-            iconColor: AuroraColors.auroraTeal,
-            value: timeLabel,
-            label: 'Total Time',
-          ),
-          const SizedBox(width: 10),
-          _buildStatTile(
-            icon: Icons.calendar_today_rounded,
-            iconColor: AuroraColors.manuscriptGold,
-            value: '$currentYearBooks',
-            label: 'This Year',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatTile({
-    required IconData icon,
-    required Color iconColor,
-    required String value,
-    required String label,
-  }) {
-    return Expanded(
-      child: AuroraCard(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-        child: Column(
-          children: [
-            Icon(icon, color: iconColor, size: 22),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: TextStyle(
-                color: AuroraColors.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                color: AuroraColors.textTertiary,
-                fontSize: 13,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ── EXISTING: Streak + Today summary (updated to use live streak) ──
-
-  Widget _buildStreakSection(int currentStreak, int longestStreak, int todayMinutes) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: AuroraCard(
-              child: Column(
-                children: [
-                  ShaderMask(
-                    shaderCallback: (bounds) =>
-                        AuroraColors.warmGradient.createShader(bounds),
-                    child: const Icon(Icons.local_fire_department_rounded,
-                        size: 36, color: Colors.white),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '$currentStreak',
-                    style: TextStyle(fontFamily: RavnoryTokens.fontDisplay, 
-                      color: AuroraColors.textPrimary,
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    'Day Streak',
-                    style: TextStyle(
-                      color: AuroraColors.textSecondary,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Longest: $longestStreak days',
-                    style: TextStyle(
-                      color: AuroraColors.textTertiary,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              children: [
-                AuroraCard(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AuroraColors.auroraGreen.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(Icons.menu_book_rounded,
-                            color: AuroraColors.auroraGreen, size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${ref.watch(bookRepositoryProvider).where((b) => b.readingStatus == ReadingStatus.read && b.finishDate != null && b.finishDate!.year == DateTime.now().year).length}',
-                            style: TextStyle(
-                              color: AuroraColors.textPrimary,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            'Books this year',
-                            style: TextStyle(
-                              color: AuroraColors.textTertiary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                AuroraCard(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AuroraColors.auroraTeal.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(Icons.timer_rounded,
-                            color: AuroraColors.auroraTeal, size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '$todayMinutes min',
-                            style: TextStyle(
-                              color: AuroraColors.textPrimary,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            'Read today',
-                            style: TextStyle(
-                              color: AuroraColors.textTertiary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTodayReading(int todayMinutes) {
-    const goalMinutes = 30;
+  Widget _buildTodayReading(
+      int todayMinutes, int goalMinutes, int streak, int longest) {
     final progress = (todayMinutes / goalMinutes).clamp(0.0, 1.0);
     final goalMet = todayMinutes >= goalMinutes;
 
@@ -878,7 +518,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   const SizedBox(height: 4),
                   Text(
                     todayMinutes == 0
-                        ? 'Open a book to start!'
+                        ? 'Open a book to start.'
                         : goalMet
                             ? 'Daily goal reached!'
                             : '${goalMinutes - todayMinutes} min to go',
@@ -889,6 +529,12 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '$streak-day streak · longest ${longest < streak ? streak : longest}',
+                    style: TextStyle(
+                        color: AuroraColors.textSecondary, fontSize: 13),
                   ),
                 ],
               ),
@@ -908,15 +554,16 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           children: [
             Row(
               children: [
-                Text(
-                  'Reading Time',
-                  style: TextStyle(
-                    color: AuroraColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Text(
+                    _chartPeriod == 'Week' ? 'Minutes read' : 'Books finished',
+                    style: TextStyle(
+                      color: AuroraColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                const Spacer(),
                 ...['Week', 'Month'].map((p) {
                   return Padding(
                     padding: const EdgeInsets.only(left: 8),
@@ -932,9 +579,19 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             const SizedBox(height: 20),
             SizedBox(
               height: 180,
-              child: _chartPeriod == 'Week'
-                  ? _buildWeeklyBarChart(weeklyMinutes)
-                  : _buildMonthlyLineChart(monthlyBooksData),
+              child: (_chartPeriod == 'Week' ? weeklyMinutes : monthlyBooksData)
+                      .every((v) => v == 0)
+                  ? Center(
+                      child: Text(
+                        _chartPeriod == 'Week'
+                            ? 'No minutes recorded this week yet.'
+                            : 'No finished books this year yet.',
+                        style: TextStyle(color: AuroraColors.textSecondary),
+                      ),
+                    )
+                  : _chartPeriod == 'Week'
+                      ? _buildWeeklyBarChart(weeklyMinutes)
+                      : _buildMonthlyLineChart(monthlyBooksData),
             ),
           ],
         ),
@@ -1137,7 +794,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                       margin: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
                         color: minutes == 0
-                            ? AuroraColors.surface
+                            ? AuroraColors.border
                             : AuroraColors.auroraGreen
                                 .withOpacity(0.15 + intensity * 0.7),
                         borderRadius: BorderRadius.circular(6),
@@ -1176,7 +833,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     decoration: BoxDecoration(
                       color: i == 0
-                          ? AuroraColors.surface
+                          ? AuroraColors.border
                           : AuroraColors.auroraGreen
                               .withOpacity(0.15 + (i / 4) * 0.7),
                       borderRadius: BorderRadius.circular(3),
@@ -1288,17 +945,14 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            '$durationMinutes min',
+                            durationMinutes == 0
+                                ? 'Under 1 min'
+                                : '$durationMinutes min',
                             style: TextStyle(
                               color: AuroraColors.auroraTeal,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
-                          ),
-                          Text(
-                            '${session.pagesRead} pages',
-                            style: TextStyle(
-                                color: AuroraColors.textTertiary, fontSize: 12),
                           ),
                         ],
                       ),
@@ -1386,6 +1040,10 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
   Widget _buildAchievements() {
     final unlocked = ref.read(bookRepositoryProvider.notifier).getUnlockedAchievements();
     final unlockedSet = unlocked.toSet();
+    final next = _nextAchievements(unlockedSet);
+    final shown = _allAchievements
+        ? AchievementType.values
+        : AchievementType.values.where(unlockedSet.contains).toList();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
@@ -1415,14 +1073,14 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               ],
             ),
           ),
-          GridView.count(
+          if (shown.isNotEmpty) GridView.count(
             crossAxisCount: ResponsiveHelper.gridColumns(context).clamp(2, 4),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
             childAspectRatio: 0.85,
-            children: AchievementType.values.map((type) {
+            children: shown.map((type) {
               final isUnlocked = unlockedSet.contains(type);
               final icon = _achievementIcons[type] ?? Icons.star_rounded;
               final color = _achievementColors[type] ?? AuroraColors.auroraGreen;
@@ -1480,9 +1138,68 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               );
             }).toList(),
           ),
+          if (!_allAchievements)
+            for (final n in next)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      '${n.type.label}: ${n.type.description} (${n.have} of ${n.need})',
+                      style: TextStyle(
+                          color: AuroraColors.textSecondary, fontSize: 13),
+                    ),
+                    const SizedBox(height: 4),
+                    LinearProgressIndicator(value: n.have / n.need),
+                  ],
+                ),
+              ),
+          TextButton(
+            onPressed: () =>
+                setState(() => _allAchievements = !_allAchievements),
+            child: Text(_allAchievements ? 'Show fewer' : 'Show all'),
+          ),
         ],
       ),
     );
+  }
+
+  /// The three unearned achievements closest to done, where progress counts.
+  List<({AchievementType type, int have, int need})> _nextAchievements(
+      Set<AchievementType> unlocked) {
+    final books = ref.read(bookRepositoryProvider);
+    final streak =
+        ref.read(bookRepositoryProvider.notifier).getCurrentStreak();
+    final read =
+        books.where((b) => b.readingStatus == ReadingStatus.read).length;
+    final goals = <AchievementType, (int, int)>{
+      AchievementType.firstBook: (read, 1),
+      AchievementType.bookworm10: (read, 10),
+      AchievementType.bibliophile25: (read, 25),
+      AchievementType.centurion100: (read, 100),
+      AchievementType.streakWeek: (streak, 7),
+      AchievementType.consistent: (streak, 14),
+      AchievementType.streakMonth: (streak, 30),
+      AchievementType.reviewer: (
+        books.where((b) => b.review.isNotEmpty).length,
+        5
+      ),
+      AchievementType.highlighter: (
+        books.fold(0, (sum, b) => sum + b.highlights.length),
+        50
+      ),
+      AchievementType.genreExplorer: (
+        books.expand((b) => b.moods).toSet().length,
+        5
+      ),
+    };
+    final open = [
+      for (final e in goals.entries)
+        if (!unlocked.contains(e.key))
+          (type: e.key, have: e.value.$1, need: e.value.$2),
+    ]..sort((a, b) => (b.have / b.need).compareTo(a.have / a.need));
+    return open.take(3).toList();
   }
 
   // ── Session data helpers ────────────────────────────────────────────
@@ -1565,7 +1282,7 @@ class _GoalRingPainter extends CustomPainter {
 
     // Background ring
     final bgPaint = Paint()
-      ..color = AuroraColors.surface
+      ..color = AuroraColors.border
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;

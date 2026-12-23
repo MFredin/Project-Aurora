@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/data/book_repository.dart';
-import '../../core/layout/responsive.dart';
 import '../../core/theme/aurora_theme.dart';
 import '../../core/theme/aurora_widgets.dart';
 import '../../services/ai/llm_provider.dart';
@@ -28,7 +27,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _notifications = true;
   bool _haptics = true;
   bool _autoSync = true;
-  double _dailyGoal = 30;
 
 
   @override
@@ -82,7 +80,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                           ),
                           Text(
-                            '${_dailyGoal.toInt()} min',
+                            '${ref.watch(dailyGoalProvider)} min',
                             style: TextStyle(
                               color: AuroraColors.auroraTeal,
                               fontWeight: FontWeight.w600,
@@ -92,11 +90,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ),
                     Slider(
-                      value: _dailyGoal,
+                      value: ref.watch(dailyGoalProvider).toDouble(),
                       min: 5,
                       max: 120,
                       divisions: 23,
-                      onChanged: (v) => setState(() => _dailyGoal = v),
+                      onChanged: (v) =>
+                          ref.read(dailyGoalProvider.notifier).set(v.round()),
                     ),
                   ],
                 ),
