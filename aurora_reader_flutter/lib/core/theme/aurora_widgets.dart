@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'aurora_theme.dart';
 
-/// Aurora-styled card with frosted glass border
 class AuroraCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
+  final double blurAmount;
 
-  const AuroraCard({super.key, required this.child, this.padding, this.onTap});
+  const AuroraCard({
+    super.key,
+    required this.child,
+    this.padding,
+    this.onTap,
+    this.blurAmount = 8,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,12 +22,19 @@ class AuroraCard extends StatelessWidget {
       child: Container(
         padding: padding ?? const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AuroraColors.surface.withOpacity(0.8),
-          borderRadius: BorderRadius.circular(16),
+          color: AuroraColors.surface.withOpacity(0.75),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: Colors.white.withOpacity(0.08),
+            color: const Color(0xFF252E27),
             width: 0.5,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.25),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: child,
       ),
@@ -29,61 +42,102 @@ class AuroraCard extends StatelessWidget {
   }
 }
 
-/// Aurora gradient button (capsule shape)
-class AuroraButton extends StatelessWidget {
+class AuroraButton extends StatefulWidget {
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final LinearGradient gradient;
   final IconData? icon;
+  final bool compact;
 
   const AuroraButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.gradient = const LinearGradient(
-      colors: [AuroraColors.auroraTeal, AuroraColors.auroraGreen],
+      colors: [Color(0xFFB87944), Color(0xFF9A6338)],
     ),
     this.icon,
+    this.compact = false,
   });
 
   @override
+  State<AuroraButton> createState() => _AuroraButtonState();
+}
+
+class _AuroraButtonState extends State<AuroraButton> {
+  bool _hovering = false;
+
+  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onPressed,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        decoration: BoxDecoration(
-          gradient: gradient,
-          borderRadius: BorderRadius.circular(100),
-          boxShadow: [
-            BoxShadow(
-              color: AuroraColors.auroraTeal.withOpacity(0.3),
-              blurRadius: 8,
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, color: Colors.white, size: 18),
-              const SizedBox(width: 8),
-            ],
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
+    final disabled = widget.onPressed == null;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovering = true),
+      onExit: (_) => setState(() => _hovering = false),
+      cursor: disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: widget.onPressed,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.compact ? 16 : 24,
+            vertical: widget.compact ? 10 : 14,
+          ),
+          decoration: BoxDecoration(
+            gradient: disabled ? null : widget.gradient,
+            color: disabled ? AuroraColors.surface : null,
+            borderRadius: BorderRadius.circular(8),
+            border: disabled
+                ? Border.all(color: const Color(0xFF252E27), width: 0.5)
+                : null,
+            boxShadow: _hovering && !disabled
+                ? [
+                    BoxShadow(
+                      color: AuroraColors.auroraTeal.withOpacity(0.4),
+                      blurRadius: 16,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.3),
+                      blurRadius: 5,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+          ),
+          transform: _hovering && !disabled
+              ? (Matrix4.identity()..scale(1.02))
+              : Matrix4.identity(),
+          transformAlignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.icon != null) ...[
+                Icon(widget.icon,
+                    color: disabled
+                        ? AuroraColors.textTertiary
+                        : const Color(0xFFF0E8D8),
+                    size: 18),
+                const SizedBox(width: 8),
+              ],
+              Text(
+                widget.label,
+                style: TextStyle(
+                  color: disabled
+                      ? AuroraColors.textTertiary
+                      : const Color(0xFFF0E8D8),
+                  fontWeight: FontWeight.w600,
+                  fontSize: widget.compact ? 13 : 15,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Aurora background with blurred gradient circles
 class AuroraBackground extends StatelessWidget {
   final Widget child;
 
@@ -93,43 +147,52 @@ class AuroraBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Container(color: AuroraColors.deepSpace),
-        // Top-left green/teal glow
+        Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFF111815),
+                AuroraColors.deepSpace,
+                Color(0xFF0A0E0C),
+              ],
+            ),
+          ),
+        ),
+        // Ember glow from below-left
         Positioned(
           left: -100,
-          top: -200,
+          bottom: -160,
+          child: Container(
+            width: 320,
+            height: 320,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  AuroraColors.auroraTeal.withOpacity(0.06),
+                  AuroraColors.auroraTeal.withOpacity(0.0),
+                ],
+              ),
+            ),
+          ),
+        ),
+        // Lichen teal mist from top-right
+        Positioned(
+          right: -120,
+          top: -100,
           child: Container(
             width: 300,
             height: 300,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AuroraColors.auroraGreen.withOpacity(0.12),
-            ),
-          ),
-        ),
-        // Center blue glow
-        Positioned(
-          left: 50,
-          top: -50,
-          child: Container(
-            width: 250,
-            height: 250,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AuroraColors.auroraBlue.withOpacity(0.10),
-            ),
-          ),
-        ),
-        // Bottom-right purple glow
-        Positioned(
-          right: -50,
-          bottom: -100,
-          child: Container(
-            width: 350,
-            height: 350,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AuroraColors.auroraPurple.withOpacity(0.10),
+              gradient: RadialGradient(
+                colors: [
+                  AuroraColors.auroraGreen.withOpacity(0.04),
+                  AuroraColors.auroraGreen.withOpacity(0.0),
+                ],
+              ),
             ),
           ),
         ),
@@ -139,8 +202,7 @@ class AuroraBackground extends StatelessWidget {
   }
 }
 
-/// Filter chip styled for Aurora theme
-class AuroraFilterChip extends StatelessWidget {
+class AuroraFilterChip extends StatefulWidget {
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
@@ -153,25 +215,51 @@ class AuroraFilterChip extends StatelessWidget {
   });
 
   @override
+  State<AuroraFilterChip> createState() => _AuroraFilterChipState();
+}
+
+class _AuroraFilterChipState extends State<AuroraFilterChip> {
+  bool _hovering = false;
+
+  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          gradient: isSelected ? AuroraColors.accentGradient : null,
-          color: isSelected ? null : AuroraColors.surface,
-          borderRadius: BorderRadius.circular(100),
-          border: isSelected
-              ? null
-              : Border.all(color: Colors.white.withOpacity(0.08), width: 0.5),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : AuroraColors.textSecondary,
-            fontWeight: FontWeight.w500,
-            fontSize: 14,
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovering = true),
+      onExit: (_) => setState(() => _hovering = false),
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            gradient: widget.isSelected ? AuroraColors.accentGradient : null,
+            color: widget.isSelected
+                ? null
+                : _hovering
+                    ? AuroraColors.surfaceElevated
+                    : AuroraColors.surface.withOpacity(0.5),
+            borderRadius: BorderRadius.circular(8),
+            border: widget.isSelected
+                ? null
+                : Border.all(
+                    color: Color.lerp(
+                      const Color(0xFF252E27),
+                      const Color(0xFF354038),
+                      _hovering ? 1.0 : 0.0,
+                    )!,
+                    width: 0.5,
+                  ),
+          ),
+          child: Text(
+            widget.label,
+            style: TextStyle(
+              color: widget.isSelected
+                  ? const Color(0xFFF0E8D8)
+                  : AuroraColors.textSecondary,
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+            ),
           ),
         ),
       ),

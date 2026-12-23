@@ -6,6 +6,9 @@ import '../../core/data/book_repository.dart';
 import '../../core/layout/responsive.dart';
 import '../../core/theme/aurora_theme.dart';
 import '../../core/theme/aurora_widgets.dart';
+import '../../providers/service_providers.dart';
+import 'pdf_view_stub.dart'
+    if (dart.library.html) 'pdf_view_web.dart';
 
 class ReaderScreen extends ConsumerStatefulWidget {
   final String bookId;
@@ -26,6 +29,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   final ScrollController _scrollController = ScrollController();
   double _readingProgress = 0.0;
   bool _restoredProgress = false;
+  final Map<int, GlobalKey> _chapterKeys = {};
+
+  // Derived reader colors from app dark mode
+  _ReadingTheme get _theme {
+    final isDark = ref.watch(darkModeProvider);
+    return isDark
+        ? const _ReadingTheme(Color(0xFF0D1210), Color(0xFFD4D0C8), Color(0xFF141A16))
+        : const _ReadingTheme(Color(0xFFF5F2EB), Color(0xFF2A2A2A), Color(0xFFEDE9E0));
+  }
 
   // Reading time tracking
   final Stopwatch _stopwatch = Stopwatch();
@@ -48,6 +60,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     super.initState();
     _scrollController.addListener(_updateProgress);
     _stopwatch.start();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final repo = ref.read(bookRepositoryProvider.notifier);
+      final book = repo.getBook(widget.bookId);
+      if (book != null &&
+          book.readingStatus == ReadingStatus.wantToRead) {
+        repo.setReadingStatus(widget.bookId, ReadingStatus.reading);
+      }
+      repo.recordReadingDay();
+    });
   }
 
   @override
@@ -91,9 +112,35 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     if (!_scrollController.hasClients) return;
     final maxScroll = _scrollController.position.maxScrollExtent;
     if (maxScroll > 0) {
-      setState(() {
-        _readingProgress = _scrollController.offset / maxScroll;
-      });
+      final scrollFraction = _scrollController.offset / maxScroll;
+      if (_isScrollMode) {
+        _updateVisibleChapter();
+        setState(() => _readingProgress = scrollFraction);
+      } else {
+        setState(() => _readingProgress = scrollFraction);
+      }
+    }
+  }
+
+  void _updateVisibleChapter() {
+    if (!_isScrollMode) return;
+    final book = ref.read(bookByIdProvider(widget.bookId));
+    if (book == null) return;
+
+    for (int i = book.chapters.length - 1; i >= 0; i--) {
+      final key = _chapterKeys[i];
+      if (key?.currentContext != null) {
+        final renderBox = key!.currentContext!.findRenderObject() as RenderBox?;
+        if (renderBox != null && renderBox.hasSize) {
+          final offset = renderBox.localToGlobal(Offset.zero);
+          if (offset.dy <= 150) {
+            if (_currentChapter != i) {
+              setState(() => _currentChapter = i);
+            }
+            return;
+          }
+        }
+      }
     }
   }
 
@@ -104,7 +151,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         _currentChapter++;
         _readingProgress = 0;
       });
-      _scrollController.jumpTo(0);
+      if (_isScrollMode) {
+        _scrollToChapter(_currentChapter);
+      } else {
+        _scrollController.jumpTo(0);
+      }
     }
   }
 
@@ -115,7 +166,22 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         _currentChapter--;
         _readingProgress = 0;
       });
-      _scrollController.jumpTo(0);
+      if (_isScrollMode) {
+        _scrollToChapter(_currentChapter);
+      } else {
+        _scrollController.jumpTo(0);
+      }
+    }
+  }
+
+  void _scrollToChapter(int index) {
+    final key = _chapterKeys[index];
+    if (key?.currentContext != null) {
+      Scrollable.ensureVisible(
+        key!.currentContext!,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
     }
   }
 
@@ -195,15 +261,20 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       _restoredProgress = true;
     }
 
+    final isPdf = book.format == 'pdf';
     final currentContent = book.chapters[_currentChapter].content;
     final currentTitle = book.chapters[_currentChapter].title;
     final isMobile = ResponsiveHelper.isMobile(context);
+
+    if (isPdf) {
+      return _buildPdfReader(book);
+    }
 
     return Focus(
       autofocus: true,
       onKeyEvent: (node, event) => _handleKeyEvent(node, event, book),
       child: Scaffold(
-        backgroundColor: AuroraColors.deepSpace.withOpacity(_brightness),
+        backgroundColor: _theme.bg,
         body: SafeArea(
           child: Stack(
             children: [
@@ -217,35 +288,21 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
                     // Content
                     Expanded(
-                      child: SingleChildScrollView(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 80),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: isMobile ? double.infinity : 720,
-                            ),
-                            child: SelectableText(
-                              currentContent,
-                              style: TextStyle(
-                                color: AuroraColors.textPrimary
-                                    .withOpacity(0.9 * _brightness),
-                                fontSize: _fontSize,
-                                height: 1.75,
-                                fontFamily: 'Georgia',
+                      child: Opacity(
+                        opacity: _brightness,
+                        child: SingleChildScrollView(
+                          controller: _scrollController,
+                          padding: EdgeInsets.fromLTRB(
+                              24, _showToolbar ? 64 : 16, 24, 100),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: isMobile ? double.infinity : 720,
                               ),
-                              onSelectionChanged: (selection, cause) {
-                                if (selection.baseOffset !=
-                                    selection.extentOffset) {
-                                  final text = currentContent.substring(
-                                    selection.baseOffset,
-                                    selection.extentOffset,
-                                  );
-                                  setState(() => _selectedText = text);
-                                } else {
-                                  setState(() => _selectedText = null);
-                                }
-                              },
+                              child: _isScrollMode
+                                  ? _buildContinuousContent(book)
+                                  : _buildChapterContent(
+                                      currentTitle, currentContent),
                             ),
                           ),
                         ),
@@ -302,9 +359,233 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     );
   }
 
+  Widget _buildChapterContent(String title, String content) {
+    final textColor = _theme.fg;
+    final paragraphs = content.split('\n\n');
+
+    final spans = <InlineSpan>[];
+    final plainBuffer = StringBuffer();
+
+    final isStructuralTitle = RegExp(
+      r'^(prologue|epilogue|chapter\s|part\s|act\s|book\s|acknowledgements|afterword|foreword|preface|introduction|contents|dear reader)',
+      caseSensitive: false,
+    ).hasMatch(title);
+
+    if (isStructuralTitle) {
+      final headerText = '$title\n';
+      spans.add(TextSpan(
+        text: headerText,
+        style: TextStyle(
+          color: AuroraColors.auroraTeal,
+          fontSize: _fontSize + 6,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'Georgia',
+          height: 1.8,
+        ),
+      ));
+      plainBuffer.write(headerText);
+    }
+
+    var first = true;
+    for (final para in paragraphs) {
+      final trimmed = para.trim();
+      if (trimmed.isEmpty) continue;
+
+      if (!first || isStructuralTitle) {
+        spans.add(const TextSpan(text: '\n\n'));
+        plainBuffer.write('\n\n');
+      }
+      spans.add(TextSpan(text: trimmed));
+      plainBuffer.write(trimmed);
+      first = false;
+    }
+
+    final plainText = plainBuffer.toString();
+
+    return SelectableText.rich(
+      TextSpan(
+        style: TextStyle(
+          color: textColor,
+          fontSize: _fontSize,
+          height: 1.75,
+          fontFamily: 'Georgia',
+        ),
+        children: spans,
+      ),
+      onSelectionChanged: (selection, cause) {
+        if (selection.baseOffset != selection.extentOffset) {
+          final start = selection.baseOffset.clamp(0, plainText.length);
+          final end = selection.extentOffset.clamp(0, plainText.length);
+          setState(() => _selectedText = plainText.substring(start, end));
+        } else {
+          setState(() => _selectedText = null);
+        }
+      },
+    );
+  }
+
+  Widget _buildContinuousContent(BookModel book) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (int i = 0; i < book.chapters.length; i++) ...[
+          KeyedSubtree(
+            key: _chapterKeys.putIfAbsent(i, () => GlobalKey()),
+            child: _buildChapterContent(
+              book.chapters[i].title,
+              book.chapters[i].content,
+            ),
+          ),
+          if (i < book.chapters.length - 1)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: Center(
+                child: Text(
+                  '* * *',
+                  style: TextStyle(
+                    color: _theme.fg.withOpacity(0.3),
+                    fontSize: 18,
+                    letterSpacing: 8,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildPdfReader(BookModel book) {
+    final pdfData = ref.read(bookRepositoryProvider.notifier).getRawFileData(widget.bookId);
+
+    if (pdfData == null) {
+      return Scaffold(
+        backgroundColor: AuroraColors.deepSpace,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.picture_as_pdf_rounded,
+                  color: AuroraColors.textTertiary, size: 64),
+              const SizedBox(height: 16),
+              const Text(
+                'PDF data not available',
+                style: TextStyle(
+                  color: AuroraColors.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Try re-importing this PDF file.',
+                style: TextStyle(
+                  color: AuroraColors.textTertiary,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.arrow_back_rounded),
+                label: const Text('Go Back'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AuroraColors.auroraTeal,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: AuroraColors.deepSpace,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            GestureDetector(
+              onTap: () => setState(() => _showToolbar = !_showToolbar),
+              child: Column(
+                children: [
+                  _buildProgressBar(book),
+                  Expanded(
+                    child: buildPdfView(pdfData, 'pdf-${widget.bookId}'),
+                  ),
+                ],
+              ),
+            ),
+            if (_showToolbar)
+              _buildPdfTopBar(book),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPdfTopBar(BookModel book) {
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AuroraColors.cosmos.withOpacity(0.95),
+          border: Border(
+            bottom: BorderSide(
+              color: const Color(0xFF252E27).withOpacity(0.6),
+              width: 0.5,
+            ),
+          ),
+        ),
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+        child: Row(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.arrow_back_rounded,
+                  color: AuroraColors.textPrimary, size: 22),
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                book.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AuroraColors.textPrimary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: AuroraColors.auroraTeal.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text(
+                'PDF',
+                style: TextStyle(
+                  color: AuroraColors.auroraTeal,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildProgressBar(BookModel book) {
-    final totalProgress =
-        (_currentChapter + _readingProgress) / book.chapters.length;
+    final totalProgress = _isScrollMode
+        ? _readingProgress
+        : (_currentChapter + _readingProgress) / book.chapters.length;
     return Container(
       height: 3,
       width: double.infinity,
@@ -328,44 +609,44 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       right: 0,
       child: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AuroraColors.deepSpace,
-              AuroraColors.deepSpace.withOpacity(0.0),
-            ],
+          color: _theme.chrome.withOpacity(0.95),
+          border: Border(
+            bottom: BorderSide(
+              color: _theme.fg.withOpacity(0.1),
+              width: 0.5,
+            ),
           ),
         ),
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
         child: Row(
           children: [
             IconButton(
-              icon: const Icon(Icons.arrow_back_rounded,
-                  color: AuroraColors.textPrimary),
+              icon: Icon(Icons.arrow_back_rounded,
+                  color: _theme.fg, size: 22),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    currentTitle,
+                    book.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AuroraColors.textPrimary,
+                    style: TextStyle(
+                      color: _theme.fg,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  const SizedBox(height: 1),
                   Text(
-                    '${book.title} • Chapter ${_currentChapter + 1} of ${book.chapters.length}',
+                    'Chapter ${_currentChapter + 1} of ${book.chapters.length}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AuroraColors.textTertiary,
+                    style: TextStyle(
+                      color: _theme.fg.withOpacity(0.5),
                       fontSize: 12,
                     ),
                   ),
@@ -374,7 +655,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             ),
             IconButton(
               icon: const Icon(Icons.bookmark_border_rounded,
-                  color: AuroraColors.auroraTeal),
+                  color: AuroraColors.auroraTeal, size: 22),
               onPressed: () {
                 final content = book.chapters[_currentChapter].content;
                 ref.read(bookRepositoryProvider.notifier).addBookmark(
@@ -396,8 +677,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               },
             ),
             IconButton(
-              icon: const Icon(Icons.format_list_bulleted_rounded,
-                  color: AuroraColors.textSecondary),
+              icon: Icon(Icons.format_list_bulleted_rounded,
+                  color: _theme.fg.withOpacity(0.6), size: 22),
               onPressed: () => _showChapterList(book),
             ),
           ],
@@ -413,53 +694,42 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       right: 0,
       child: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.bottomCenter,
-            end: Alignment.topCenter,
-            colors: [
-              AuroraColors.deepSpace,
-              AuroraColors.deepSpace.withOpacity(0.0),
-            ],
+          color: _theme.chrome.withOpacity(0.95),
+          border: Border(
+            top: BorderSide(
+              color: _theme.fg.withOpacity(0.1),
+              width: 0.5,
+            ),
           ),
         ),
-        padding: const EdgeInsets.fromLTRB(16, 32, 16, 12),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            // Previous chapter
             _ToolbarButton(
               icon: Icons.chevron_left_rounded,
               label: 'Prev',
+              color: _theme.fg,
               onTap: _currentChapter > 0 ? _previousChapter : null,
             ),
-            // Font size
             _ToolbarButton(
-              icon: Icons.text_fields_rounded,
-              label: 'Font',
+              icon: ref.watch(darkModeProvider)
+                  ? Icons.light_mode_rounded
+                  : Icons.dark_mode_rounded,
+              label: ref.watch(darkModeProvider) ? 'Light' : 'Dark',
+              color: _theme.fg,
+              onTap: () => ref.read(darkModeProvider.notifier).toggle(),
+            ),
+            _ToolbarButton(
+              icon: Icons.tune_rounded,
+              label: 'Settings',
+              color: _theme.fg,
               onTap: () => setState(() => _showSettings = !_showSettings),
             ),
-            // Brightness
-            _ToolbarButton(
-              icon: Icons.brightness_6_rounded,
-              label: 'Light',
-              onTap: () {
-                setState(() {
-                  _brightness = _brightness == 1.0 ? 0.7 : 1.0;
-                });
-              },
-            ),
-            // Scroll/Page mode
-            _ToolbarButton(
-              icon: _isScrollMode
-                  ? Icons.swap_horiz_rounded
-                  : Icons.swap_vert_rounded,
-              label: _isScrollMode ? 'Scroll' : 'Page',
-              onTap: () => setState(() => _isScrollMode = !_isScrollMode),
-            ),
-            // Next chapter
             _ToolbarButton(
               icon: Icons.chevron_right_rounded,
               label: 'Next',
+              color: _theme.fg,
               onTap: _currentChapter < book.chapters.length - 1
                   ? () => _nextChapter(book)
                   : null,
@@ -537,37 +807,23 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     divisions: 14,
                     onChanged: (v) => setState(() => _brightness = v),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
 
-                  // Theme presets
-                  const Text('Reading Theme',
-                      style: TextStyle(
-                          color: AuroraColors.textPrimary,
-                          fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  // Continuous scrolling
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _ThemePreset(
-                          label: 'Dark',
-                          bg: AuroraColors.deepSpace,
-                          fg: AuroraColors.textPrimary,
-                          isSelected: true),
-                      _ThemePreset(
-                          label: 'Sepia',
-                          bg: const Color(0xFF3B2F1E),
-                          fg: const Color(0xFFE8D5B5),
-                          isSelected: false),
-                      _ThemePreset(
-                          label: 'Light',
-                          bg: const Color(0xFFF5F5F0),
-                          fg: const Color(0xFF2A2A2A),
-                          isSelected: false),
-                      _ThemePreset(
-                          label: 'Green',
-                          bg: const Color(0xFF0D2818),
-                          fg: const Color(0xFFA8E6C3),
-                          isSelected: false),
+                      const Icon(Icons.swap_vert_rounded,
+                          color: AuroraColors.auroraTeal, size: 20),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text('Continuous Scroll',
+                            style: TextStyle(color: AuroraColors.textPrimary)),
+                      ),
+                      Switch(
+                        value: _isScrollMode,
+                        onChanged: (v) => setState(() => _isScrollMode = v),
+                        activeColor: AuroraColors.auroraTeal,
+                      ),
                     ],
                   ),
                 ],
@@ -612,7 +868,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             Container(
               width: 1,
               height: 28,
-              color: Colors.white.withOpacity(0.1),
+              color: const Color(0xFF252E27),
             ),
             const SizedBox(width: 8),
             // Highlight action
@@ -734,7 +990,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                       _currentChapter = index;
                       _readingProgress = 0;
                     });
-                    _scrollController.jumpTo(0);
+                    if (_isScrollMode) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        _scrollToChapter(index);
+                      });
+                    } else {
+                      _scrollController.jumpTo(0);
+                    }
                     Navigator.of(context).pop();
                   },
                 );
@@ -750,9 +1012,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 class _ToolbarButton extends StatelessWidget {
   final IconData icon;
   final String label;
+  final Color color;
   final VoidCallback? onTap;
 
-  const _ToolbarButton({required this.icon, required this.label, this.onTap});
+  const _ToolbarButton({
+    required this.icon,
+    required this.label,
+    this.color = AuroraColors.textPrimary,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -763,17 +1031,13 @@ class _ToolbarButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon,
-              color: enabled
-                  ? AuroraColors.textPrimary
-                  : AuroraColors.textTertiary,
+              color: enabled ? color : color.withOpacity(0.3),
               size: 22),
           const SizedBox(height: 4),
           Text(
             label,
             style: TextStyle(
-              color: enabled
-                  ? AuroraColors.textSecondary
-                  : AuroraColors.textTertiary,
+              color: enabled ? color.withOpacity(0.7) : color.withOpacity(0.3),
               fontSize: 11,
             ),
           ),
@@ -783,48 +1047,10 @@ class _ToolbarButton extends StatelessWidget {
   }
 }
 
-class _ThemePreset extends StatelessWidget {
-  final String label;
+class _ReadingTheme {
   final Color bg;
   final Color fg;
-  final bool isSelected;
+  final Color chrome;
 
-  const _ThemePreset({
-    required this.label,
-    required this.bg,
-    required this.fg,
-    required this.isSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? AuroraColors.auroraTeal : Colors.white12,
-              width: isSelected ? 2 : 0.5,
-            ),
-          ),
-          child: Center(
-            child: Text('Aa', style: TextStyle(color: fg, fontSize: 18)),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            color:
-                isSelected ? AuroraColors.auroraTeal : AuroraColors.textTertiary,
-            fontSize: 11,
-          ),
-        ),
-      ],
-    );
-  }
+  const _ReadingTheme(this.bg, this.fg, this.chrome);
 }
