@@ -15,14 +15,7 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
-subprojects {
-    project.evaluationDependsOn(":app")
-}
-
-tasks.register<Delete>("clean") {
-    delete(rootProject.layout.buildDirectory)
-}
-
+// Must come before the block below, which evaluates projects early.
 // file_picker leaves out its Kotlin compiler on Android Gradle plugin 9, expecting
 // built-in Kotlin, which Flutter keeps off. Without it the plugin has no code.
 subprojects {
@@ -31,4 +24,11 @@ subprojects {
             apply(plugin = "org.jetbrains.kotlin.android")
         }
     }
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register<Delete>("clean") {
+    delete(rootProject.layout.buildDirectory)
 }
