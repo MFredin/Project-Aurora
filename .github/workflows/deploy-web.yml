@@ -40,6 +40,11 @@ jobs:
         working-directory: aurora_reader_flutter
         run: flutter pub get
 
+      # A failing test stops the deploy.
+      - name: Test
+        working-directory: aurora_reader_flutter
+        run: flutter test
+
       - name: Build for web
         working-directory: aurora_reader_flutter
         run: |
