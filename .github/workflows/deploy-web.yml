@@ -23,6 +23,8 @@ jobs:
   # blocks the website deploy (or vice versa). Failures here are swallowed
   # with continue-on-error — the artifact upload is skipped if the build
   # didn't produce output, and the deploy job proceeds without it.
+  # The Flutter app is served at /Project-Aurora/app/ (not root), so the
+  # website is always available at /Project-Aurora/ even when Flutter fails.
   build-flutter:
     runs-on: ubuntu-latest
     steps:
@@ -30,7 +32,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.27.4'
           channel: stable
           cache: true
 
@@ -50,7 +52,7 @@ jobs:
         run: |
           flutter build web \
             --release \
-            --base-href "/Project-Aurora/" \
+            --base-href "/Project-Aurora/app/" \
             --web-renderer canvaskit
         continue-on-error: true
 
@@ -100,14 +102,14 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: website-dist
-          path: combined/site
+          path: combined
 
       - name: Download Flutter artifact
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
           name: flutter-web
-          path: combined
+          path: combined/app
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
