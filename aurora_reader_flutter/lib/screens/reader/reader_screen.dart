@@ -1,4 +1,7 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/data/models.dart';
@@ -28,7 +31,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   bool _showSettings = false;
   final ScrollController _scrollController = ScrollController();
   double _readingProgress = 0.0;
-  bool _restoredProgress = false;
   final Map<int, GlobalKey> _chapterKeys = {};
 
   // Derived reader colors from app dark mode
@@ -41,107 +43,156 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
   // Reading time tracking
   final Stopwatch _stopwatch = Stopwatch();
+  final DateTime _openedAt = DateTime.now();
+  int _creditedSeconds = 0;
+  Timer? _saveTimer;
+  late final AppLifecycleListener _lifecycle;
+
+  // Held so they stay usable after dispose, when `ref` is not.
+  late final BookRepository _repo;
+  late final ReadingSessionStore _sessions;
 
   // Selection / highlight state
   String? _selectedText;
   Color _highlightColor = AuroraColors.auroraTeal;
+  int _selectionStart = 0;
+  int _selectionChapter = 0;
 
-  final _highlightColors = <Color>[
-    AuroraColors.auroraTeal,
-    AuroraColors.auroraGreen,
-    AuroraColors.auroraBlue,
-    AuroraColors.auroraPurple,
-    AuroraColors.auroraPink,
-    AuroraColors.auroraWarm,
-  ];
+  static const _highlightColors = <String, Color>{
+    'auroraTeal': AuroraColors.auroraTeal,
+    'auroraGreen': AuroraColors.auroraGreen,
+    'auroraPurple': AuroraColors.auroraPurple,
+    'auroraPink': AuroraColors.auroraPink,
+    'auroraWarm': AuroraColors.auroraWarm,
+  };
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_updateProgress);
+    _repo = ref.read(bookRepositoryProvider.notifier);
+    _sessions = ref.read(readingSessionsProvider.notifier);
+    final saved = _repo.getBook(widget.bookId);
+    if (saved != null && saved.chapters.isNotEmpty) {
+      _currentChapter =
+          saved.progress.currentChapter.clamp(0, saved.chapters.length - 1);
+      _readingProgress = saved.progress.scrollFraction.clamp(0.0, 1.0);
+    }
+    _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
     _stopwatch.start();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final repo = ref.read(bookRepositoryProvider.notifier);
-      final book = repo.getBook(widget.bookId);
+      if (!mounted) return;
+      _restorePosition();
+      _scrollController.addListener(_updateProgress);
+      final book = _repo.getBook(widget.bookId);
       if (book != null &&
           book.readingStatus == ReadingStatus.wantToRead) {
-        repo.setReadingStatus(widget.bookId, ReadingStatus.reading);
+        _repo.setReadingStatus(widget.bookId, ReadingStatus.reading);
       }
-      repo.recordReadingDay();
+      _repo.recordReadingDay();
     });
   }
 
   @override
   void dispose() {
     _stopwatch.stop();
-    final elapsed = _stopwatch.elapsed.inSeconds;
-    ref.read(bookRepositoryProvider.notifier).addReadingTime(
-          widget.bookId,
-          elapsed,
-        );
-    _saveProgress();
-
-    final book = ref.read(bookByIdProvider(widget.bookId));
-    if (book != null && elapsed > 5) {
-      ref.read(readingSessionsProvider.notifier).addSession(
-            ReadingSessionModel(
-              id: DateTime.now().millisecondsSinceEpoch.toString(),
-              bookId: widget.bookId,
-              bookTitle: book.title,
-              startTime: DateTime.now().subtract(Duration(seconds: elapsed)),
-              durationSeconds: elapsed,
-              pagesRead: (_readingProgress * 10).round().clamp(1, 50),
-            ),
-          );
-    }
-
-    _scrollController.removeListener(_updateProgress);
+    _saveTimer?.cancel();
+    _lifecycle.dispose();
     _scrollController.dispose();
+    // Providers cannot be modified while the widget tree is being torn down.
+    Future.microtask(_flush);
     super.dispose();
   }
 
+  void _onLifecycle(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _stopwatch.start();
+    } else if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      _stopwatch.stop();
+      _flush();
+    }
+  }
+
+  /// Saves position and reading time. Safe to call repeatedly.
+  void _flush() {
+    _saveTimer?.cancel();
+    final book = _repo.getBook(widget.bookId);
+    if (book == null) return;
+    final elapsed = _stopwatch.elapsed.inSeconds;
+    _repo.addReadingTime(widget.bookId, elapsed - _creditedSeconds);
+    _creditedSeconds = elapsed;
+    _saveProgress();
+    if (elapsed > 5) {
+      _sessions.saveSession(
+        ReadingSessionModel(
+          id: _openedAt.microsecondsSinceEpoch.toString(),
+          bookId: widget.bookId,
+          bookTitle: book.title,
+          startTime: _openedAt,
+          durationSeconds: elapsed,
+          pagesRead: (_readingProgress * 10).round().clamp(1, 50),
+        ),
+      );
+    }
+  }
+
   void _saveProgress() {
-    ref.read(bookRepositoryProvider.notifier).updateProgress(
-          widget.bookId,
-          _currentChapter,
-          _readingProgress,
-        );
+    _repo.updateProgress(widget.bookId, _currentChapter, _readingProgress);
+  }
+
+  /// Scroll offset at which a chapter's top edge meets the viewport, and its height.
+  (double, double)? _chapterExtent(int index) {
+    final box = _chapterKeys[index]?.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    final top = RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset;
+    return (top, box.size.height);
+  }
+
+  void _restorePosition() {
+    if (!_scrollController.hasClients) return;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    var target = _readingProgress * maxScroll;
+    if (_isScrollMode) {
+      if (_currentChapter == 0 && _readingProgress == 0) return;
+      final extent = _chapterExtent(_currentChapter);
+      if (extent == null) return;
+      target = extent.$1 + _readingProgress * extent.$2;
+    }
+    _scrollController.jumpTo(target.clamp(0.0, maxScroll));
   }
 
   void _updateProgress() {
     if (!_scrollController.hasClients) return;
     final maxScroll = _scrollController.position.maxScrollExtent;
-    if (maxScroll > 0) {
-      final scrollFraction = _scrollController.offset / maxScroll;
-      if (_isScrollMode) {
-        _updateVisibleChapter();
-        setState(() => _readingProgress = scrollFraction);
+    if (maxScroll <= 0) return;
+    final offset = _scrollController.offset;
+    var chapter = _currentChapter;
+    var fraction = (offset / maxScroll).clamp(0.0, 1.0);
+    if (_isScrollMode) {
+      // Saved position is (chapter, fraction within it), as progressPercent expects.
+      final last = _chapterKeys.length - 1;
+      if (offset >= maxScroll - 1) {
+        chapter = last;
+        fraction = 1;
       } else {
-        setState(() => _readingProgress = scrollFraction);
-      }
-    }
-  }
-
-  void _updateVisibleChapter() {
-    if (!_isScrollMode) return;
-    final book = ref.read(bookByIdProvider(widget.bookId));
-    if (book == null) return;
-
-    for (int i = book.chapters.length - 1; i >= 0; i--) {
-      final key = _chapterKeys[i];
-      if (key?.currentContext != null) {
-        final renderBox = key!.currentContext!.findRenderObject() as RenderBox?;
-        if (renderBox != null && renderBox.hasSize) {
-          final offset = renderBox.localToGlobal(Offset.zero);
-          if (offset.dy <= 150) {
-            if (_currentChapter != i) {
-              setState(() => _currentChapter = i);
-            }
-            return;
+        chapter = 0;
+        fraction = 0;
+        for (var i = last; i >= 0; i--) {
+          final extent = _chapterExtent(i);
+          if (extent != null && extent.$1 <= offset + 1) {
+            chapter = i;
+            fraction = ((offset - extent.$1) / extent.$2).clamp(0.0, 1.0);
+            break;
           }
         }
       }
     }
+    setState(() {
+      _currentChapter = chapter;
+      _readingProgress = fraction;
+    });
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(seconds: 2), _saveProgress);
   }
 
   void _nextChapter(BookModel book) {
@@ -254,15 +305,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       );
     }
 
-    // Restore reading position once
-    if (!_restoredProgress) {
-      _currentChapter =
-          book.progress.currentChapter.clamp(0, book.chapters.length - 1);
-      _restoredProgress = true;
-    }
-
     final isPdf = book.format == 'pdf';
-    final currentContent = book.chapters[_currentChapter].content;
     final currentTitle = book.chapters[_currentChapter].title;
     final isMobile = ResponsiveHelper.isMobile(context);
 
@@ -302,7 +345,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                               child: _isScrollMode
                                   ? _buildContinuousContent(book)
                                   : _buildChapterContent(
-                                      currentTitle, currentContent),
+                                      book, _currentChapter),
                             ),
                           ),
                         ),
@@ -359,11 +402,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     );
   }
 
-  Widget _buildChapterContent(String title, String content) {
+  Widget _buildChapterContent(BookModel book, int chapterIndex) {
+    final title = book.chapters[chapterIndex].title;
+    final content = book.chapters[chapterIndex].content;
     final textColor = _theme.fg;
     final paragraphs = content.split('\n\n');
 
-    final spans = <InlineSpan>[];
     final plainBuffer = StringBuffer();
 
     final isStructuralTitle = RegExp(
@@ -371,36 +415,22 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       caseSensitive: false,
     ).hasMatch(title);
 
-    if (isStructuralTitle) {
-      final headerText = '$title\n';
-      spans.add(TextSpan(
-        text: headerText,
-        style: TextStyle(
-          color: AuroraColors.auroraTeal,
-          fontSize: _fontSize + 6,
-          fontWeight: FontWeight.w700,
-          fontFamily: 'Georgia',
-          height: 1.8,
-        ),
-      ));
-      plainBuffer.write(headerText);
-    }
+    if (isStructuralTitle) plainBuffer.write('$title\n');
+    final titleLength = plainBuffer.length;
 
     var first = true;
     for (final para in paragraphs) {
       final trimmed = para.trim();
       if (trimmed.isEmpty) continue;
 
-      if (!first || isStructuralTitle) {
-        spans.add(const TextSpan(text: '\n\n'));
-        plainBuffer.write('\n\n');
-      }
-      spans.add(TextSpan(text: trimmed));
+      if (!first || isStructuralTitle) plainBuffer.write('\n\n');
       plainBuffer.write(trimmed);
       first = false;
     }
 
     final plainText = plainBuffer.toString();
+    final spans = _buildSpans(plainText, titleLength,
+        book.highlights.where((h) => h.chapterIndex == chapterIndex));
 
     return SelectableText.rich(
       TextSpan(
@@ -414,14 +444,60 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       ),
       onSelectionChanged: (selection, cause) {
         if (selection.baseOffset != selection.extentOffset) {
-          final start = selection.baseOffset.clamp(0, plainText.length);
-          final end = selection.extentOffset.clamp(0, plainText.length);
-          setState(() => _selectedText = plainText.substring(start, end));
+          final start = selection.start.clamp(0, plainText.length);
+          final end = selection.end.clamp(0, plainText.length);
+          setState(() {
+            _selectedText = plainText.substring(start, end);
+            _selectionStart = start;
+            _selectionChapter = chapterIndex;
+          });
         } else {
           setState(() => _selectedText = null);
         }
       },
     );
+  }
+
+  List<InlineSpan> _buildSpans(
+      String text, int titleLength, Iterable<HighlightModel> highlights) {
+    final ranges = <(int, int, Color)>[];
+    for (final h in highlights) {
+      final quote = h.highlightedText;
+      var start = h.startOffset ?? -1;
+      // Older highlights have no offset, so fall back to the first match.
+      if (start < 0 || !text.startsWith(quote, math.min(start, text.length))) {
+        start = text.indexOf(quote);
+      }
+      if (start < 0 || quote.isEmpty) continue;
+      final color = _highlightColors[h.colorName] ?? AuroraColors.auroraTeal;
+      ranges.add((start, start + quote.length, color));
+    }
+
+    final cuts = <int>{
+      0,
+      titleLength,
+      text.length,
+      for (final r in ranges) ...[r.$1, r.$2],
+    }.toList()
+      ..sort();
+
+    return [
+      for (var i = 0; i < cuts.length - 1; i++)
+        TextSpan(
+          text: text.substring(cuts[i], cuts[i + 1]),
+          style: TextStyle(
+            color: cuts[i] < titleLength ? AuroraColors.auroraTeal : null,
+            fontSize: cuts[i] < titleLength ? _fontSize + 6 : null,
+            fontWeight: cuts[i] < titleLength ? FontWeight.w700 : null,
+            height: cuts[i] < titleLength ? 1.8 : null,
+            backgroundColor: ranges
+                .where((r) => r.$1 <= cuts[i] && r.$2 >= cuts[i + 1])
+                .lastOrNull
+                ?.$3
+                .withOpacity(0.35),
+          ),
+        ),
+    ];
   }
 
   Widget _buildContinuousContent(BookModel book) {
@@ -431,10 +507,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         for (int i = 0; i < book.chapters.length; i++) ...[
           KeyedSubtree(
             key: _chapterKeys.putIfAbsent(i, () => GlobalKey()),
-            child: _buildChapterContent(
-              book.chapters[i].title,
-              book.chapters[i].content,
-            ),
+            child: _buildChapterContent(book, i),
           ),
           if (i < book.chapters.length - 1)
             Padding(
@@ -583,9 +656,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   }
 
   Widget _buildProgressBar(BookModel book) {
-    final totalProgress = _isScrollMode
-        ? _readingProgress
-        : (_currentChapter + _readingProgress) / book.chapters.length;
+    final totalProgress =
+        (_currentChapter + _readingProgress) / book.chapters.length;
     return Container(
       height: 3,
       width: double.infinity,
@@ -821,7 +893,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                       ),
                       Switch(
                         value: _isScrollMode,
-                        onChanged: (v) => setState(() => _isScrollMode = v),
+                        onChanged: (v) {
+                          setState(() => _isScrollMode = v);
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) _restorePosition();
+                          });
+                        },
                         activeColor: AuroraColors.auroraTeal,
                       ),
                     ],
@@ -846,7 +923,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // Color options
-            ..._highlightColors.map((color) {
+            ..._highlightColors.values.map((color) {
               final isSelected = _highlightColor == color;
               return GestureDetector(
                 onTap: () => setState(() => _highlightColor = color),
@@ -883,7 +960,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                           id: UniqueKey().toString(),
                           bookId: widget.bookId,
                           highlightedText: _selectedText!,
-                          chapterIndex: _currentChapter,
+                          colorName: _highlightColors.entries
+                              .firstWhere((e) => e.value == _highlightColor)
+                              .key,
+                          chapterIndex: _selectionChapter,
+                          startOffset: _selectionStart,
                           dateCreated: DateTime.now(),
                         ),
                       );

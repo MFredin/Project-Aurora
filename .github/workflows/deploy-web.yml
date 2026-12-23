@@ -2,9 +2,10 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, master, 'claude/**']
+    branches: [main, master]
     paths:
       - 'aurora_reader_flutter/**'
+      - 'website/**'
       - '.github/workflows/deploy-web.yml'
   workflow_dispatch:
 
@@ -18,7 +19,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  # The Flutter app is the root of the Pages site at /Project-Aurora/.
+  # The website (portfolio) is at /Project-Aurora/site/.
+  # Flutter build failures are swallowed so a broken Flutter build never
+  # blocks the website deploy, but the reader app IS the primary destination.
+  build-flutter:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,20 +42,69 @@ jobs:
 
       - name: Build for web
         working-directory: aurora_reader_flutter
-        run: flutter build web --release --base-href "/Project-Aurora/"
+        run: |
+          flutter build web \
+            --release \
+            --base-href "/Project-Aurora/"
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload Flutter artifact
+        uses: actions/upload-artifact@v4
         with:
+          name: flutter-web
           path: aurora_reader_flutter/build/web
+          retention-days: 1
+
+  build-website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        working-directory: website
+        run: npm ci
+
+      - name: Build
+        working-directory: website
+        run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website-dist
+          path: website/dist
+          retention-days: 1
 
   deploy:
-    needs: build
+    needs: [build-flutter, build-website]
+    # Flutter is the primary artifact — only deploy when it built successfully.
+    # Website is optional; its download is continue-on-error.
+    if: ${{ !cancelled() && needs.build-flutter.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Download Flutter artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: flutter-web
+          path: combined
+
+      - name: Download website artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: website-dist
+          path: combined/site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: combined
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

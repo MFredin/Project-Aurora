@@ -5,6 +5,7 @@ class AppConstants {
   static const appName = 'Edda';
   static const appVersion = '4.0.0';
   static const appBuild = 1;
+  static const onboardingSeenKey = 'onboarding_seen';
 
   // ── API Endpoints ──────────────────────────────────────────────────────
   static const openLibraryBaseUrl = 'https://openlibrary.org';
