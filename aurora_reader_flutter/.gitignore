@@ -2,3 +2,4 @@
 .dart_tool/
 .flutter-plugins-dependencies
 build/
+web/free_books/

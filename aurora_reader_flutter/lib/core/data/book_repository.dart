@@ -39,8 +39,8 @@ class BookRepository extends Notifier<List<BookModel>> {
     return null;
   }
 
-  String addParsedBook(ParsedBookResult result) {
-    final bookId = _uuid.v4();
+  String addParsedBook(ParsedBookResult result, {String? id}) {
+    final bookId = id ?? _uuid.v4();
     final chapters = result.chapters
         .map((c) => ChapterModel(
               title: c.title,

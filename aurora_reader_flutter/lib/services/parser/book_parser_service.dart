@@ -174,6 +174,65 @@ class BookParserService {
 
   // ── EPUB ───────────────────────────────────────────────────────────────
 
+  /// Moves Project Gutenberg's opening notice to the end, so a book opens on
+  /// its text. Where the story shares the notice's page, the page is split at
+  /// the line that marks where the book starts.
+  static List<ParsedChapter> noticeLast(List<ParsedChapter> chapters) {
+    if (chapters.length < 2) return chapters;
+    final first = chapters.first.content;
+    final marker = first.indexOf('*** START OF TH');
+    if (marker < 0) return chapters;
+    final line = first.indexOf('\n', marker);
+    var rest = line < 0 ? '' : first.substring(line).trim();
+    var notice = first.substring(0, line < 0 ? first.length : line).trim();
+    // Only a title and contents list: not worth opening the book on.
+    if (rest.length < 3000) {
+      notice = first;
+      rest = '';
+    }
+    final moved = [
+      if (rest.isNotEmpty) ('Beginning', rest),
+      for (final c in chapters.skip(1)) (c.title, c.content),
+      ('About this eBook', notice),
+    ];
+    return [
+      for (var i = 0; i < moved.length; i++)
+        ParsedChapter(title: moved[i].$1, content: moved[i].$2, index: i),
+    ];
+  }
+
+  /// Pages as the book orders them, which is not always how they are listed.
+  List<EpubTextContentFile> _inReadingOrder(
+      EpubBook book, Map<String, EpubTextContentFile> pages) {
+    final package = book.Schema?.Package;
+    final hrefs = {
+      for (final item in package?.Manifest?.Items ?? const [])
+        item.Id: item.Href,
+    };
+    final ordered = <EpubTextContentFile>{
+      for (final ref in package?.Spine?.Items ?? const [])
+        if (pages[hrefs[ref.IdRef]] case final page?) page,
+    };
+    // Files left out of the order, such as the contents list, are not pages.
+    return ordered.isEmpty ? pages.values.toList() : ordered.toList();
+  }
+
+  /// The cover image the book names, for when the reader library misses it.
+  Uint8List? _declaredCover(EpubBook book) {
+    final package = book.Schema?.Package;
+    final named = package?.Metadata?.MetaItems
+        ?.where((m) => m.Name?.toLowerCase() == 'cover')
+        .firstOrNull
+        ?.Content;
+    final href = package?.Manifest?.Items
+        ?.where((i) =>
+            i.Id == named || (i.Properties ?? '').contains('cover-image'))
+        .firstOrNull
+        ?.Href;
+    final bytes = book.Content?.Images?[href]?.Content;
+    return bytes == null ? null : Uint8List.fromList(bytes);
+  }
+
   Future<ParsedBookResult> _parseEpubFromBytes(
       Uint8List bytes, String filename) async {
     final epubBook = await EpubReader.readBook(bytes);
@@ -210,12 +269,14 @@ class BookParserService {
       }
     }
 
+    coverImage ??= _declaredCover(epubBook);
+
     final chapters = <ParsedChapter>[];
     final htmlContentMap = epubBook.Content?.Html;
     if (htmlContentMap != null) {
       var index = 0;
-      for (final entry in htmlContentMap.entries) {
-        final htmlContent = entry.value.Content ?? '';
+      for (final file in _inReadingOrder(epubBook, htmlContentMap)) {
+        final htmlContent = file.Content ?? '';
         final document = html_parser.parse(htmlContent);
 
         final heading = document.querySelector('h1, h2, h3, h4');
@@ -245,6 +306,8 @@ class BookParserService {
       ));
     }
 
+    final ordered = noticeLast(chapters);
+
     return ParsedBookResult(
       metadata: ParsedBookMetadata(
         title: title,
@@ -257,7 +320,7 @@ class BookParserService {
         format: BookFormat.epub,
         fileSize: bytes.length,
       ),
-      chapters: chapters,
+      chapters: ordered,
     );
   }
 
