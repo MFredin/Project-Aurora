@@ -174,6 +174,33 @@ class BookParserService {
 
   // ── EPUB ───────────────────────────────────────────────────────────────
 
+  /// Moves Project Gutenberg's opening notice to the end, so a book opens on
+  /// its text. Where the story shares the notice's page, the page is split at
+  /// the line that marks where the book starts.
+  static List<ParsedChapter> noticeLast(List<ParsedChapter> chapters) {
+    if (chapters.length < 2) return chapters;
+    final first = chapters.first.content;
+    final marker = first.indexOf('*** START OF TH');
+    if (marker < 0) return chapters;
+    final line = first.indexOf('\n', marker);
+    var rest = line < 0 ? '' : first.substring(line).trim();
+    var notice = first.substring(0, line < 0 ? first.length : line).trim();
+    // Only a title and contents list: not worth opening the book on.
+    if (rest.length < 3000) {
+      notice = first;
+      rest = '';
+    }
+    final moved = [
+      if (rest.isNotEmpty) ('Beginning', rest),
+      for (final c in chapters.skip(1)) (c.title, c.content),
+      ('About this eBook', notice),
+    ];
+    return [
+      for (var i = 0; i < moved.length; i++)
+        ParsedChapter(title: moved[i].$1, content: moved[i].$2, index: i),
+    ];
+  }
+
   /// Pages as the book orders them, which is not always how they are listed.
   List<EpubTextContentFile> _inReadingOrder(
       EpubBook book, Map<String, EpubTextContentFile> pages) {
@@ -279,6 +306,8 @@ class BookParserService {
       ));
     }
 
+    final ordered = noticeLast(chapters);
+
     return ParsedBookResult(
       metadata: ParsedBookMetadata(
         title: title,
@@ -291,7 +320,7 @@ class BookParserService {
         format: BookFormat.epub,
         fileSize: bytes.length,
       ),
-      chapters: chapters,
+      chapters: ordered,
     );
   }
 
