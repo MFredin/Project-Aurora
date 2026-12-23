@@ -138,6 +138,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               },
             ),
             ListTile(
+              leading: const Icon(Icons.auto_stories_outlined),
+              title: const Text('Free books'),
+              subtitle: const Text('Search classics from Project Gutenberg'),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                context.push('/free-books');
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.cloud_outlined),
               title: const Text('From a connected service'),
               subtitle: const Text('Google Drive; Dropbox coming later'),

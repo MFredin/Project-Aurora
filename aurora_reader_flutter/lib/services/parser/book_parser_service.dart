@@ -174,6 +174,38 @@ class BookParserService {
 
   // ── EPUB ───────────────────────────────────────────────────────────────
 
+  /// Pages as the book orders them, which is not always how they are listed.
+  List<EpubTextContentFile> _inReadingOrder(
+      EpubBook book, Map<String, EpubTextContentFile> pages) {
+    final package = book.Schema?.Package;
+    final hrefs = {
+      for (final item in package?.Manifest?.Items ?? const [])
+        item.Id: item.Href,
+    };
+    final ordered = <EpubTextContentFile>{
+      for (final ref in package?.Spine?.Items ?? const [])
+        if (pages[hrefs[ref.IdRef]] case final page?) page,
+    };
+    // Files left out of the order, such as the contents list, are not pages.
+    return ordered.isEmpty ? pages.values.toList() : ordered.toList();
+  }
+
+  /// The cover image the book names, for when the reader library misses it.
+  Uint8List? _declaredCover(EpubBook book) {
+    final package = book.Schema?.Package;
+    final named = package?.Metadata?.MetaItems
+        ?.where((m) => m.Name?.toLowerCase() == 'cover')
+        .firstOrNull
+        ?.Content;
+    final href = package?.Manifest?.Items
+        ?.where((i) =>
+            i.Id == named || (i.Properties ?? '').contains('cover-image'))
+        .firstOrNull
+        ?.Href;
+    final bytes = book.Content?.Images?[href]?.Content;
+    return bytes == null ? null : Uint8List.fromList(bytes);
+  }
+
   Future<ParsedBookResult> _parseEpubFromBytes(
       Uint8List bytes, String filename) async {
     final epubBook = await EpubReader.readBook(bytes);
@@ -210,12 +242,14 @@ class BookParserService {
       }
     }
 
+    coverImage ??= _declaredCover(epubBook);
+
     final chapters = <ParsedChapter>[];
     final htmlContentMap = epubBook.Content?.Html;
     if (htmlContentMap != null) {
       var index = 0;
-      for (final entry in htmlContentMap.entries) {
-        final htmlContent = entry.value.Content ?? '';
+      for (final file in _inReadingOrder(epubBook, htmlContentMap)) {
+        final htmlContent = file.Content ?? '';
         final document = html_parser.parse(htmlContent);
 
         final heading = document.querySelector('h1, h2, h3, h4');
