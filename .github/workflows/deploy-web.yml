@@ -19,12 +19,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Built independently from the website so a broken Flutter build never
-  # blocks the website deploy (or vice versa). Failures here are swallowed
-  # with continue-on-error — the artifact upload is skipped if the build
-  # didn't produce output, and the deploy job proceeds without it.
-  # The Flutter app is served at /Project-Aurora/app/ (not root), so the
-  # website is always available at /Project-Aurora/ even when Flutter fails.
+  # The Flutter app is the root of the Pages site at /Project-Aurora/.
+  # The website (portfolio) is at /Project-Aurora/site/.
+  # Flutter build failures are swallowed so a broken Flutter build never
+  # blocks the website deploy, but the reader app IS the primary destination.
   build-flutter:
     runs-on: ubuntu-latest
     steps:
@@ -52,7 +50,7 @@ jobs:
         run: |
           flutter build web \
             --release \
-            --base-href "/Project-Aurora/app/" \
+            --base-href "/Project-Aurora/" \
             --web-renderer canvaskit
         continue-on-error: true
 
@@ -89,27 +87,26 @@ jobs:
 
   deploy:
     needs: [build-flutter, build-website]
-    # Deploy whenever the website built, regardless of the Flutter job's
-    # outcome — worst case the reader app is briefly missing from the
-    # root while the website still ships.
-    if: ${{ !cancelled() && needs.build-website.result == 'success' }}
+    # Flutter is the primary artifact — only deploy when it built successfully.
+    # Website is optional; its download is continue-on-error.
+    if: ${{ !cancelled() && needs.build-flutter.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download website artifact
+      - name: Download Flutter artifact
         uses: actions/download-artifact@v4
         with:
-          name: website-dist
+          name: flutter-web
           path: combined
 
-      - name: Download Flutter artifact
+      - name: Download website artifact
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: flutter-web
-          path: combined/app
+          name: website-dist
+          path: combined/site
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
