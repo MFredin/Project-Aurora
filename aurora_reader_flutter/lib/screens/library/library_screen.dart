@@ -393,6 +393,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
                   ),
 
+                  if (_resumeBook(allBooks) case final last?)
+                    SliverToBoxAdapter(
+                      child: _ResumeCard(book: last, onResume: () => _open(last)),
+                    ),
+
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
@@ -634,13 +639,37 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
+  /// A PDF is shown by the browser; everything else needs parsed chapters.
+  /// Imported reading history has neither, so it opens its details instead.
+  bool _canRead(BookModel book) =>
+      book.chapters.isNotEmpty || book.format == 'pdf';
+
+  void _open(BookModel book) =>
+      context.push(_canRead(book) ? '/reader/${book.id}' : '/book/${book.id}');
+
+  /// The unfinished book read most recently. Hidden while filtering or searching.
+  BookModel? _resumeBook(List<BookModel> books) {
+    if (_selectedFilter != 'All' || _searchQuery.isNotEmpty) return null;
+    BookModel? last;
+    for (final b in books) {
+      if (b.lastOpened == null ||
+          !_canRead(b) ||
+          b.readingStatus == ReadingStatus.read ||
+          b.readingStatus == ReadingStatus.dnf) {
+        continue;
+      }
+      if (last == null || b.lastOpened!.isAfter(last.lastOpened!)) last = b;
+    }
+    return last;
+  }
+
   Widget _buildSliverGrid(List<BookModel> books) {
-    final columns = ResponsiveHelper.gridColumns(context);
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
       sliver: SliverGrid(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: columns,
+        // As many columns as fit, so covers stay book-sized on wide screens.
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 200,
           mainAxisSpacing: 20,
           crossAxisSpacing: 16,
           childAspectRatio: 0.55,
@@ -648,7 +677,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         delegate: SliverChildBuilderDelegate(
           (context, index) => _BookGridCard(
             book: books[index],
-            onTap: () => context.push('/book/${books[index].id}'),
+            onTap: () => _open(books[index]),
+            onDetails: () => context.push('/book/${books[index].id}'),
             onLongPress: () => _showBookDetail(books[index]),
           ),
           childCount: books.length,
@@ -663,10 +693,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       sliver: SliverList.separated(
         itemCount: books.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemBuilder: (context, index) => _BookListTile(
-          book: books[index],
-          onTap: () => context.push('/book/${books[index].id}'),
-          onLongPress: () => _showBookDetail(books[index]),
+        itemBuilder: (context, index) => Row(
+          children: [
+            Expanded(
+              child: _BookListTile(
+                book: books[index],
+                onTap: () => _open(books[index]),
+                onLongPress: () => _showBookDetail(books[index]),
+              ),
+            ),
+            _DetailsButton(
+                onPressed: () => context.push('/book/${books[index].id}')),
+          ],
         ),
       ),
     );
@@ -1089,10 +1127,12 @@ class _StatChip extends StatelessWidget {
 class _BookGridCard extends StatefulWidget {
   final BookModel book;
   final VoidCallback onTap;
+  final VoidCallback onDetails;
   final VoidCallback onLongPress;
   const _BookGridCard({
     required this.book,
     required this.onTap,
+    required this.onDetails,
     required this.onLongPress,
   });
 
@@ -1256,29 +1296,108 @@ class _BookGridCardState extends State<_BookGridCard> {
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                widget.book.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: AuroraColors.textPrimary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                widget.book.author,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: AuroraColors.textSecondary,
-                  fontSize: 12,
-                ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.book.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AuroraColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          widget.book.author,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AuroraColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _DetailsButton(onPressed: widget.onDetails),
+                ],
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DetailsButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  const _DetailsButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        icon: const Icon(Icons.more_vert_rounded, size: 20),
+        color: AuroraColors.textSecondary,
+        tooltip: 'Book details',
+        onPressed: onPressed,
+      );
+}
+
+class _ResumeCard extends StatelessWidget {
+  final BookModel book;
+  final VoidCallback onResume;
+  const _ResumeCard({required this.book, required this.onResume});
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = (book.progressPercent * 100).clamp(0, 100).round();
+    final where = book.chapters.isEmpty
+        ? book.author
+        : 'Chapter ${book.progress.currentChapter + 1} of ${book.chapters.length} · $percent%';
+    return Container(
+      alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+            maxWidth: RavnoryTokens.readingMaxWidth),
+        child: AuroraCard(
+        onTap: onResume,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Continue reading',
+                      style: TextStyle(
+                          color: AuroraColors.textSecondary, fontSize: 13)),
+                  Text(
+                    book.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: RavnoryTokens.fontDisplay,
+                      color: AuroraColors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(where,
+                      style: TextStyle(
+                          color: AuroraColors.textSecondary, fontSize: 13)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            AuroraButton(label: 'Resume', compact: true, onPressed: onResume),
+          ],
+        ),
         ),
       ),
     );
