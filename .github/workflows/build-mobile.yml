@@ -1,0 +1,47 @@
+# Checks that the phone apps still build. Nothing is signed or published.
+name: Build mobile apps
+
+on:
+  push:
+    branches: [main, claude/ios-ebook-reader-app-0fRAG]
+    paths:
+      - 'aurora_reader_flutter/**'
+      - '.github/workflows/build-mobile.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build APK
+        working-directory: aurora_reader_flutter
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ravnory-android-apk
+          path: aurora_reader_flutter/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build without signing
+        working-directory: aurora_reader_flutter
+        run: flutter build ios --release --no-codesign

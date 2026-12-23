@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -197,24 +198,27 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               onPressed: _signUp,
                             ),
                     ),
-                    const SizedBox(height: 20),
-                    _buildDividerWithText('or'),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      child: _googleLoading
-                          ? Center(
-                              child: SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AuroraColors.textSecondary,
+                    // Phones need Sign in with Apple and a signing key first.
+                    if (kIsWeb) ...[
+                      const SizedBox(height: 20),
+                      _buildDividerWithText('or'),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        child: _googleLoading
+                            ? Center(
+                                child: SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AuroraColors.textSecondary,
+                                  ),
                                 ),
-                              ),
-                            )
-                          : _buildGoogleButton(),
-                    ),
+                              )
+                            : _buildGoogleButton(),
+                      ),
+                    ],
                     const SizedBox(height: 24),
 
                     Row(

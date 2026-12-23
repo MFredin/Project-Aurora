@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -71,6 +72,7 @@ class FreeBookCatalogue {
 class FreeBooksService {
   final Dio _dio = Dio();
 
+  static const _site = 'https://mfredin.github.io/Project-Aurora/';
   static const _function =
       'https://europe-west1-ravnory.cloudfunctions.net/freeBook';
 
@@ -81,7 +83,8 @@ class FreeBooksService {
   /// The list published alongside the app.
   Future<FreeBookCatalogue> catalogue() async {
     final response = await _dio.getUri<String>(
-      Uri.base.resolve('free_books/index.json'),
+      (kIsWeb ? Uri.base : Uri.parse(_site))
+          .resolve('free_books/index.json'),
       options: Options(responseType: ResponseType.plain),
     );
     return FreeBookCatalogue.parse(response.data!);
