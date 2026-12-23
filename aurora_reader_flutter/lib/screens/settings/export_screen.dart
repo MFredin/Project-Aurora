@@ -19,7 +19,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
 
   final _formatOptions = [
     {'id': 'markdown', 'label': 'Markdown', 'desc': 'Human-readable, Obsidian-compatible'},
-    {'id': 'json', 'label': 'JSON', 'desc': 'Structured data for backups'},
+    {'id': 'json', 'label': 'JSON', 'desc': 'Structured data'},
     {'id': 'csv', 'label': 'CSV', 'desc': 'Spreadsheet compatible'},
     {'id': 'obsidian', 'label': 'Obsidian', 'desc': 'YAML frontmatter + wikilinks'},
     {'id': 'notion', 'label': 'Notion', 'desc': 'Notion-ready JSON format'},

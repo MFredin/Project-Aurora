@@ -3,12 +3,12 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
+import 'library_store.dart';
 import 'models.dart';
 import '../../services/parser/book_parser_service.dart';
 import '../../services/logging/error_logger.dart';
 
 const _uuid = Uuid();
-const _booksKey = 'books';
 const _sessionsKey = 'sessions';
 const _goalsKey = 'reading_goals';
 const _streakKey = 'reading_streak';
@@ -16,23 +16,15 @@ const _streakKey = 'reading_streak';
 class BookRepository extends Notifier<List<BookModel>> {
   Box get _box => Hive.box('aurora_reader');
 
+  /// The books as last written, to work out what changed.
+  List<BookModel> _saved = const [];
+
   @override
-  List<BookModel> build() {
-    final raw = _box.get(_booksKey);
-    if (raw == null) return [];
-    try {
-      final List<dynamic> decoded = jsonDecode(raw as String);
-      return decoded
-          .map((j) => BookModel.fromJson(j as Map<String, dynamic>))
-          .toList();
-    } catch (e, stack) {
-      ErrorLogger.instance.capture(e, stackTrace: stack, source: 'BookRepository.build');
-      return [];
-    }
-  }
+  List<BookModel> build() => _saved = LibraryStore.loadBooks();
 
   void _persist() {
-    _box.put(_booksKey, jsonEncode(state.map((b) => b.toJson()).toList()));
+    LibraryStore.saveBooks(_saved, state);
+    _saved = state;
   }
 
   BookModel? getBook(String id) {
@@ -53,7 +45,7 @@ class BookRepository extends Notifier<List<BookModel>> {
         .toList();
 
     if (result.rawFileData != null) {
-      _box.put('raw_$bookId', base64Encode(result.rawFileData!));
+      LibraryStore.put('raw_$bookId', base64Encode(result.rawFileData!));
     }
 
     final book = BookModel(
@@ -372,7 +364,6 @@ class BookRepository extends Notifier<List<BookModel>> {
   }
 
   void deleteBook(String id) {
-    _box.delete('raw_$id');
     state = state.where((b) => b.id != id).toList();
     _persist();
   }
@@ -399,7 +390,7 @@ class BookRepository extends Notifier<List<BookModel>> {
   }
 
   void saveGoal(ReadingGoalModel goal) {
-    _box.put('${_goalsKey}_${goal.year}', jsonEncode(goal.toJson()));
+    LibraryStore.put('${_goalsKey}_${goal.year}', jsonEncode(goal.toJson()));
   }
 
   // --- Reading Streak ---
@@ -442,7 +433,7 @@ class BookRepository extends Notifier<List<BookModel>> {
       } catch (_) {}
     }
 
-    _box.put(_streakKey, jsonEncode({
+    LibraryStore.put(_streakKey, jsonEncode({
       'lastDate': todayDate.toIso8601String(),
       'streak': streak,
     }));
@@ -467,25 +458,12 @@ final booksByStatusProvider =
 });
 
 class ReadingSessionStore extends Notifier<List<ReadingSessionModel>> {
-  Box get _box => Hive.box('aurora_reader');
-
   @override
-  List<ReadingSessionModel> build() {
-    final raw = _box.get(_sessionsKey);
-    if (raw == null) return [];
-    try {
-      final List<dynamic> decoded = jsonDecode(raw as String);
-      return decoded
-          .map((j) => ReadingSessionModel.fromJson(j as Map<String, dynamic>))
-          .toList();
-    } catch (e, stack) {
-      ErrorLogger.instance.capture(e, stackTrace: stack, source: 'ReadingSessionStore.build');
-      return [];
-    }
-  }
+  List<ReadingSessionModel> build() =>
+      LibraryStore.readList(_sessionsKey, ReadingSessionModel.fromJson);
 
   void _persist() {
-    _box.put(
+    LibraryStore.put(
         _sessionsKey, jsonEncode(state.map((s) => s.toJson()).toList()));
   }
 

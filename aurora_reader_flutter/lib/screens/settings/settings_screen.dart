@@ -1,8 +1,16 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/data/book_repository.dart';
+import '../../core/data/library_store.dart';
 import '../../core/theme/aurora_theme.dart';
+import '../../services/ai/vocabulary_service.dart';
+import '../../services/export/platform/export_native.dart'
+    if (dart.library.html) '../../services/export/platform/export_web.dart'
+    as backup_file;
 import '../../core/theme/aurora_widgets.dart';
 import '../../services/ai/llm_provider.dart';
 import '../../services/auth/auth_service.dart';
@@ -24,6 +32,47 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+
+  void _say(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _backUp() async {
+    final day = DateTime.now().toIso8601String().substring(0, 10);
+    try {
+      await backup_file.writeFile(
+          'ravnory_backup_$day', LibraryStore.createBackup(), 'json');
+      _say('Backup created. Keep the file somewhere safe.');
+    } catch (e, stack) {
+      ErrorLogger.instance.capture(e, stackTrace: stack, source: 'Backup');
+      _say('The backup could not be created.');
+    }
+  }
+
+  Future<void> _restore() async {
+    final picked = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+      withData: true,
+    );
+    final bytes = picked?.files.firstOrNull?.bytes;
+    if (bytes == null) return;
+    try {
+      final added = await LibraryStore.restoreBackup(utf8.decode(bytes));
+      ref
+        ..invalidate(bookRepositoryProvider)
+        ..invalidate(readingSessionsProvider)
+        ..invalidate(vocabularyRepositoryProvider)
+        ..invalidate(darkModeProvider)
+        ..invalidate(dailyGoalProvider);
+      _say('Restored. $added ${added == 1 ? 'book' : 'books'} added.');
+    } catch (e, stack) {
+      ErrorLogger.instance.capture(e, stackTrace: stack, source: 'Restore');
+      _say('That file is not a Ravnory backup.');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +176,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       label: 'Connected services',
                       subtitle: 'Google Drive and Dropbox',
                       onTap: () => context.push('/cloud'),
+                    ),
+                    _divider(),
+                    _buildNavRow(
+                      icon: Icons.save_alt_rounded,
+                      label: 'Back up everything',
+                      subtitle: 'Books, highlights and progress, in one file',
+                      onTap: _backUp,
+                    ),
+                    _divider(),
+                    _buildNavRow(
+                      icon: Icons.restore_rounded,
+                      label: 'Restore from backup',
+                      subtitle: 'Adds what is missing. Nothing is replaced',
+                      onTap: _restore,
                     ),
                     _divider(),
                     _buildNavRow(

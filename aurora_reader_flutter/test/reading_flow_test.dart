@@ -23,8 +23,7 @@ class _Dictionary implements DictionaryService {
 Box get _box => Hive.box('aurora_reader');
 
 Map<String, dynamic> get _storedBook =>
-    (jsonDecode(_box.get('books') as String) as List).first
-        as Map<String, dynamic>;
+    jsonDecode(_box.get('book_b') as String) as Map<String, dynamic>;
 
 Future<void> _seed(
   WidgetTester t, {

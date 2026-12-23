@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/data/library_store.dart';
 import 'core/theme/aurora_theme.dart';
 import 'core/router/app_router.dart';
 import 'providers/service_providers.dart';
@@ -34,6 +35,31 @@ class AuroraReaderApp extends ConsumerWidget {
       darkTheme: AuroraTheme.darkTheme,
       themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
       routerConfig: router,
+      builder: (context, child) => ValueListenableBuilder<String?>(
+        valueListenable: storageProblem,
+        child: child,
+        builder: (context, problem, child) => Stack(
+          children: [
+            child!,
+            if (problem != null)
+              Positioned(
+                left: 12,
+                right: 12,
+                top: MediaQuery.paddingOf(context).top + 12,
+                child: Card(
+                  color: AuroraColors.surfaceElevated,
+                  child: ListTile(
+                    title: Text(problem),
+                    trailing: TextButton(
+                      onPressed: () => storageProblem.value = null,
+                      child: const Text('OK'),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

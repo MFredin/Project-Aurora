@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
+import '../../core/data/library_store.dart';
 
 const _uuid = Uuid();
 const _vocabKey = 'vocabulary';
@@ -92,24 +92,12 @@ class VocabularyWord {
 // ── Repository (Riverpod Notifier) ──────────────────────────────────────────
 
 class VocabularyRepository extends Notifier<List<VocabularyWord>> {
-  Box get _box => Hive.box('aurora_reader');
-
   @override
-  List<VocabularyWord> build() {
-    final raw = _box.get(_vocabKey);
-    if (raw == null) return [];
-    try {
-      final List<dynamic> decoded = jsonDecode(raw as String);
-      return decoded
-          .map((j) => VocabularyWord.fromJson(j as Map<String, dynamic>))
-          .toList();
-    } catch (_) {
-      return [];
-    }
-  }
+  List<VocabularyWord> build() =>
+      LibraryStore.readList(_vocabKey, VocabularyWord.fromJson);
 
   void _persist() {
-    _box.put(
+    LibraryStore.put(
         _vocabKey, jsonEncode(state.map((w) => w.toJson()).toList()));
   }
 
