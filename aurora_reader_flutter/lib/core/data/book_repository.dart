@@ -1,3 +1,5 @@
+import '../../providers/sync_provider.dart';
+import 'local_library.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,13 +16,16 @@ const _goalsKey = 'reading_goals';
 const _streakKey = 'reading_streak';
 
 class BookRepository extends Notifier<List<BookModel>> {
-  Box get _box => Hive.box('aurora_reader');
+  Box get _box => LocalLibrary.box;
 
   /// The books as last written, to work out what changed.
   List<BookModel> _saved = const [];
 
   @override
-  List<BookModel> build() => _saved = LibraryStore.loadBooks();
+  List<BookModel> build() {
+    ref.watch(libraryVersionProvider);
+    return _saved = LibraryStore.loadBooks();
+  }
 
   void _persist() {
     LibraryStore.saveBooks(_saved, state);
@@ -322,7 +327,7 @@ class BookRepository extends Notifier<List<BookModel>> {
     if (totalHighlights >= 50) unlocked.add(AchievementType.highlighter);
 
     // Night owl + speed reader need session data — check sessions
-    final sessions = Hive.box('aurora_reader').get(_sessionsKey);
+    final sessions = LocalLibrary.box.get(_sessionsKey);
     if (sessions != null) {
       try {
         final List<dynamic> decoded = jsonDecode(sessions as String);
@@ -459,8 +464,10 @@ final booksByStatusProvider =
 
 class ReadingSessionStore extends Notifier<List<ReadingSessionModel>> {
   @override
-  List<ReadingSessionModel> build() =>
-      LibraryStore.readList(_sessionsKey, ReadingSessionModel.fromJson);
+  List<ReadingSessionModel> build() {
+    ref.watch(libraryVersionProvider);
+    return LibraryStore.readList(_sessionsKey, ReadingSessionModel.fromJson);
+  }
 
   void _persist() {
     LibraryStore.put(

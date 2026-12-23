@@ -1,3 +1,5 @@
+import '../../providers/sync_provider.dart';
+import '../../core/data/local_library.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -17,10 +19,11 @@ const _audiobookKey = 'audiobook_progress';
 
 class AudiobookRepository
     extends Notifier<Map<String, AudiobookProgress>> {
-  Box get _box => Hive.box('aurora_reader');
+  Box get _box => LocalLibrary.box;
 
   @override
   Map<String, AudiobookProgress> build() {
+    ref.watch(libraryVersionProvider);
     final result = <String, AudiobookProgress>{};
     for (final key in _box.keys) {
       final keyStr = key as String;

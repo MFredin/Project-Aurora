@@ -88,6 +88,16 @@ class FirebaseAuthService implements AuthService {
   }
 
   @override
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on fb.FirebaseAuthException catch (e) {
+      ErrorLogger.instance.capture(e, source: 'FirebaseAuth.passwordReset');
+      throw AuthException(_mapFirebaseError(e.code));
+    }
+  }
+
+  @override
   Future<void> signOut() async {
     await _auth.signOut();
   }

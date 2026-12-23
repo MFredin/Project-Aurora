@@ -1,3 +1,5 @@
+import '../../providers/sync_provider.dart';
+import 'local_library.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
@@ -102,10 +104,11 @@ class SocialData {
 }
 
 class SocialRepository extends Notifier<SocialData> {
-  Box get _box => Hive.box('aurora_reader');
+  Box get _box => LocalLibrary.box;
 
   @override
   SocialData build() {
+    ref.watch(libraryVersionProvider);
     final raw = _box.get(_socialKey);
     if (raw == null) return const SocialData();
     try {

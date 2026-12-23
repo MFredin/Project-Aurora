@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 
 import '../../services/logging/error_logger.dart';
+import 'local_library.dart';
 import 'models.dart';
 
 /// Set when something could not be read or saved, for the app to show.
@@ -22,11 +23,11 @@ void _report(String message, Object error) {
 /// `book_<id>` (details and progress), `content_<id>` (text and cover) and
 /// `raw_<id>` (the original PDF). A record that cannot be read is left as it is.
 class LibraryStore {
-  static const boxName = 'aurora_reader';
+  static const boxName = LocalLibrary.deviceBox;
   static const _legacyKey = 'books';
   static const _orderKey = 'book_order';
 
-  static Box get _box => Hive.box(boxName);
+  static Box get _box => LocalLibrary.box;
 
   static Future<void> put(String key, Object value) =>
       _box.put(key, value).catchError((Object e) {
@@ -182,6 +183,8 @@ class LibraryStore {
       key.startsWith('auth_') ||
       key.startsWith('llm_') ||
       key == 'error_log' ||
+      key == 'library_owner' ||
+      key.startsWith('sync_') ||
       key == 'gdrive_connected';
 
   static String createBackup() => jsonEncode({

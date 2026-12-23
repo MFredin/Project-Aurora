@@ -64,6 +64,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Future<void> _resetPassword() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      setState(() => _error = 'Enter your email above first.');
+      return;
+    }
+    setState(() => _error = null);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(authServiceProvider).sendPasswordReset(email);
+      messenger.showSnackBar(SnackBar(
+        content: Text('If $email has an account, a reset link is on its way.'),
+      ));
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AuroraBackground(
@@ -139,7 +157,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       onSubmitted: (_) => _signIn(),
                     ),
-                    const SizedBox(height: 24),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _resetPassword,
+                        child: const Text('Forgot password?'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
 
                     SizedBox(
                       width: double.infinity,
