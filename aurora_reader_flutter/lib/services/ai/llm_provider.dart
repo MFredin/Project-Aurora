@@ -1,3 +1,4 @@
+import '../../core/data/local_library.dart';
 import 'package:hive/hive.dart';
 
 enum LlmProviderType {
@@ -83,12 +84,11 @@ class LlmConfig {
 }
 
 class LlmSettingsService {
-  static const _boxName = 'aurora_reader';
   static const _providerKey = 'llm_provider';
   static const _modelKey = 'llm_model';
   static const _apiKeyPrefix = 'llm_api_key_';
 
-  Box get _box => Hive.box(_boxName);
+  Box get _box => LocalLibrary.box;
 
   LlmConfig load() {
     final providerName = _box.get(_providerKey, defaultValue: 'anthropic') as String;

@@ -1,10 +1,11 @@
+import 'sync_provider.dart';
+import '../core/data/local_library.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 import '../core/database/database.dart';
 import '../services/parser/book_parser_service.dart';
 import '../services/cloud/cloud_storage_service.dart';
-import '../services/sync/sync_service.dart';
 import '../services/ai/ai_companion_service.dart';
 import '../services/ai/llm_provider.dart';
 import '../services/audio/ambient_service.dart';
@@ -30,10 +31,11 @@ final darkModeProvider = NotifierProvider<DarkModeNotifier, bool>(
 
 class DarkModeNotifier extends Notifier<bool> {
   static const _key = 'dark_mode';
-  Box get _box => Hive.box('aurora_reader');
+  Box get _box => LocalLibrary.box;
 
   @override
   bool build() {
+    ref.watch(libraryVersionProvider);
     return _box.get(_key, defaultValue: false) as bool;
   }
 
@@ -55,10 +57,13 @@ final dailyGoalProvider = NotifierProvider<DailyGoalNotifier, int>(
 
 class DailyGoalNotifier extends Notifier<int> {
   static const _key = 'daily_goal_minutes';
-  Box get _box => Hive.box('aurora_reader');
+  Box get _box => LocalLibrary.box;
 
   @override
-  int build() => _box.get(_key, defaultValue: 30) as int;
+  int build() {
+    ref.watch(libraryVersionProvider);
+    return _box.get(_key, defaultValue: 30) as int;
+  }
 
   void set(int minutes) {
     state = minutes;
@@ -72,12 +77,6 @@ final cloudStorageProvider = Provider<CloudStorageService>((ref) {
   return CloudStorageService(db);
 });
 
-/// Cross-device sync service.
-final syncServiceProvider = Provider<SyncService>((ref) {
-  final db = ref.watch(databaseProvider);
-  return SyncService(db);
-});
-
 /// LLM settings persistence.
 final llmSettingsProvider = Provider<LlmSettingsService>((ref) {
   return LlmSettingsService();
@@ -89,10 +88,11 @@ final llmConfigProvider = NotifierProvider<LlmConfigNotifier, LlmConfig>(
 );
 
 class LlmConfigNotifier extends Notifier<LlmConfig> {
-  late final LlmSettingsService _settings;
+  late LlmSettingsService _settings;
 
   @override
   LlmConfig build() {
+    ref.watch(libraryVersionProvider);
     _settings = ref.watch(llmSettingsProvider);
     return _settings.load();
   }

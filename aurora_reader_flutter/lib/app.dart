@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/data/library_store.dart';
+import 'providers/auth_provider.dart';
+import 'providers/sync_provider.dart';
 import 'core/theme/aurora_theme.dart';
 import 'core/router/app_router.dart';
 import 'providers/service_providers.dart';
@@ -12,6 +14,10 @@ class AuroraReaderApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final isDark = ref.watch(darkModeProvider);
+    final uid = ref.watch(currentUserProvider)?.uid;
+    // Watched even when signed out, so that signing out stops the sync.
+    final libraryUid = ref.watch(syncProvider.select((sync) => sync.uid));
+    final opening = uid != null && libraryUid != uid;
 
     AuroraColors.use(dark: isDark);
     // Screens read AuroraColors directly, so a theme change has to rebuild them.
@@ -41,6 +47,13 @@ class AuroraReaderApp extends ConsumerWidget {
         builder: (context, problem, child) => Stack(
           children: [
             child!,
+            if (opening)
+              Positioned.fill(
+                child: ColoredBox(
+                  color: AuroraColors.deepSpace,
+                  child: const Center(child: CircularProgressIndicator()),
+                ),
+              ),
             if (problem != null)
               Positioned(
                 left: 12,

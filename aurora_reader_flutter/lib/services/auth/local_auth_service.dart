@@ -144,6 +144,14 @@ class LocalAuthService implements AuthService {
   }
 
   @override
+  Future<void> sendPasswordReset(String email) async {
+    throw const AuthException(
+      'This account is stored only on this device, so its password cannot be '
+      'reset by email.',
+    );
+  }
+
+  @override
   Future<void> signOut() async {
     _currentUser = null;
     await _box.delete(_sessionKey);

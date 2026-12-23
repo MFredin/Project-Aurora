@@ -1,3 +1,4 @@
+import '../../providers/sync_provider.dart';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
@@ -433,6 +434,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           _divider(),
+          _buildSyncRow(),
+          _divider(),
           _buildNavRow(
             icon: Icons.edit_rounded,
             label: 'Edit Display Name',
@@ -458,6 +461,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSyncRow() {
+    final sync = ref.watch(syncProvider);
+    final last = sync.lastSync;
+    final (icon, subtitle) = switch (sync.phase) {
+      SyncPhase.off => (
+          Icons.cloud_off_rounded,
+          'This account is only on this device'
+        ),
+      SyncPhase.syncing => (Icons.cloud_sync_rounded, 'Syncing…'),
+      SyncPhase.upToDate => (
+          Icons.cloud_done_rounded,
+          'Up to date'
+              '${last == null ? '' : ' at ${TimeOfDay.fromDateTime(last).format(context)}'}'
+        ),
+      SyncPhase.waiting => (
+          Icons.cloud_queue_rounded,
+          'Not synced yet. Tap to try again.'
+        ),
+    };
+    return _buildNavRow(
+      icon: icon,
+      label: 'Sync',
+      subtitle: subtitle,
+      onTap: () => ref.read(syncProvider.notifier).syncNow(),
     );
   }
 

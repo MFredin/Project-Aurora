@@ -1,3 +1,4 @@
+import '../../providers/sync_provider.dart';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -93,8 +94,10 @@ class VocabularyWord {
 
 class VocabularyRepository extends Notifier<List<VocabularyWord>> {
   @override
-  List<VocabularyWord> build() =>
-      LibraryStore.readList(_vocabKey, VocabularyWord.fromJson);
+  List<VocabularyWord> build() {
+    ref.watch(libraryVersionProvider);
+    return LibraryStore.readList(_vocabKey, VocabularyWord.fromJson);
+  }
 
   void _persist() {
     LibraryStore.put(
