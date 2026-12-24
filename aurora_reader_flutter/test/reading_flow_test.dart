@@ -251,6 +251,22 @@ void main() {
     await t.pumpAndSettle();
   });
 
+  testWidgets('text can be selected backwards', (t) async {
+    await _seed(t);
+    await t.pumpWidget(
+        const ProviderScope(child: MaterialApp(home: _Home())));
+    await _open(t);
+    final text = t.widget<SelectableText>(find.byType(SelectableText).first);
+    // Dragging leftwards starts the selection at its far end.
+    text.onSelectionChanged!(
+        const TextSelection(baseOffset: 588, extentOffset: 300),
+        SelectionChangedCause.drag);
+    await t.pump();
+    expect(t.takeException(), isNull);
+    await _close(t);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('onboarding shows on first visit only', (t) async {
     t.view.physicalSize = const Size(1200, 2400);
     addTearDown(t.view.reset);
