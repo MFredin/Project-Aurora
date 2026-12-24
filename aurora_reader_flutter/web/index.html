@@ -81,6 +81,14 @@
     <p>Ravnory</p>
   </div>
 
+  <!-- PDF.js, which draws PDF pages. Served from here, not a third party. -->
+  <script src="pdfjs/pdf.min.js" type="module"></script>
+  <script type="module">
+    const at = (path) => new URL(path, document.baseURI).href;
+    globalThis.pdfjsLib.GlobalWorkerOptions.workerSrc = at('pdfjs/pdf.worker.min.js');
+    window.pdfRenderOptions = { cMapUrl: at('pdfjs/cmaps/'), cMapPacked: true };
+  </script>
+
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -682,7 +682,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
-  /// A PDF is shown by the browser; everything else needs parsed chapters.
+  /// A PDF is shown page by page; everything else needs parsed chapters.
   /// Imported reading history has neither, so it opens its details instead.
   bool _canRead(BookModel book) =>
       book.chapters.isNotEmpty || book.format == 'pdf';
@@ -1400,7 +1400,9 @@ class _ResumeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percent = (book.progressPercent * 100).clamp(0, 100).round();
-    final where = book.chapters.isEmpty
+    final where = book.progress.pageCount > 0
+        ? 'Page ${book.progress.currentChapter + 1} of ${book.progress.pageCount} · $percent%'
+        : book.chapters.isEmpty
         ? book.author
         : 'Chapter ${book.progress.currentChapter + 1} of ${book.chapters.length} · $percent%';
     return Container(

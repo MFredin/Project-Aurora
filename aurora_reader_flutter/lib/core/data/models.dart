@@ -224,6 +224,11 @@ class BookModel {
   }
 
   double get progressPercent {
+    // A PDF counts pages; its one chapter is only a placeholder.
+    if (format == 'pdf') {
+      final last = progress.pageCount - 1;
+      return last > 0 ? (progress.currentChapter / last).clamp(0.0, 1.0) : 0;
+    }
     if (chapters.isEmpty) return 0;
     return (progress.currentChapter + progress.scrollFraction) / chapters.length;
   }
@@ -280,7 +285,7 @@ class BookModel {
               json['progress'] as Map<String, dynamic>)
           : const ReadingProgressModel();
       final chapters = (json['chapters'] as List?) ?? [];
-      if (chapters.isNotEmpty) {
+      if (chapters.isNotEmpty && progress.pageCount == 0) {
         final pct = (progress.currentChapter + progress.scrollFraction) /
             chapters.length;
         if (pct >= 1.0) {
@@ -404,11 +409,16 @@ class ReadingProgressModel {
   final int totalReadingSeconds;
   final DateTime? lastReadDate;
 
+  /// For PDFs, which have pages instead of chapters: how many there are.
+  /// [currentChapter] is then the page, counted from 0.
+  final int pageCount;
+
   const ReadingProgressModel({
     this.currentChapter = 0,
     this.scrollFraction = 0.0,
     this.totalReadingSeconds = 0,
     this.lastReadDate,
+    this.pageCount = 0,
   });
 
   ReadingProgressModel copyWith({
@@ -416,12 +426,14 @@ class ReadingProgressModel {
     double? scrollFraction,
     int? totalReadingSeconds,
     DateTime? lastReadDate,
+    int? pageCount,
   }) {
     return ReadingProgressModel(
       currentChapter: currentChapter ?? this.currentChapter,
       scrollFraction: scrollFraction ?? this.scrollFraction,
       totalReadingSeconds: totalReadingSeconds ?? this.totalReadingSeconds,
       lastReadDate: lastReadDate ?? this.lastReadDate,
+      pageCount: pageCount ?? this.pageCount,
     );
   }
 
@@ -430,6 +442,7 @@ class ReadingProgressModel {
         'scrollFraction': scrollFraction,
         'totalReadingSeconds': totalReadingSeconds,
         'lastReadDate': lastReadDate?.toIso8601String(),
+        'pageCount': pageCount,
       };
 
   factory ReadingProgressModel.fromJson(Map<String, dynamic> json) =>
@@ -440,6 +453,7 @@ class ReadingProgressModel {
         lastReadDate: json['lastReadDate'] != null
             ? DateTime.parse(json['lastReadDate'] as String)
             : null,
+        pageCount: json['pageCount'] as int? ?? 0,
       );
 }
 

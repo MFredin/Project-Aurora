@@ -118,6 +118,14 @@ class BookRepository extends Notifier<List<BookModel>> {
     });
   }
 
+  /// Remembers the page a PDF is open at, counted from 0.
+  void updatePdfPage(String bookId, int page, int pageCount) {
+    updateProgress(bookId, page, 0);
+    _updateBook(bookId, (book) => book.copyWith(
+      progress: book.progress.copyWith(pageCount: pageCount),
+    ));
+  }
+
   void addReadingTime(String bookId, int seconds) {
     if (seconds <= 0) return;
     _updateBook(bookId, (book) => book.copyWith(

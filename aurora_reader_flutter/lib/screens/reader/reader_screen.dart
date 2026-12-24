@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -12,8 +13,7 @@ import '../../core/theme/aurora_widgets.dart';
 import '../../providers/service_providers.dart';
 import '../../services/ai/vocabulary_service.dart';
 import '../../services/dictionary/dictionary_service.dart';
-import 'pdf_view_stub.dart'
-    if (dart.library.html) 'pdf_view_web.dart';
+import 'pdf_pages.dart';
 
 class ReaderScreen extends ConsumerStatefulWidget {
   final String bookId;
@@ -76,13 +76,20 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   };
 
 
+  /// The PDF being read, decoded once rather than on every page turn.
+  Uint8List? _pdfData;
+
   @override
   void initState() {
     super.initState();
     _repo = ref.read(bookRepositoryProvider.notifier);
     _sessions = ref.read(readingSessionsProvider.notifier);
     final saved = _repo.getBook(widget.bookId);
-    if (saved != null && saved.chapters.isNotEmpty) {
+    if (saved != null && saved.format == 'pdf') {
+      // The page. Left at 0, saving on exit would lose the reader's place.
+      _currentChapter = saved.progress.currentChapter;
+      _pdfData = _repo.getRawFileData(widget.bookId);
+    } else if (saved != null && saved.chapters.isNotEmpty) {
       _currentChapter =
           saved.progress.currentChapter.clamp(0, saved.chapters.length - 1);
       _readingProgress = saved.progress.scrollFraction.clamp(0.0, 1.0);
@@ -635,7 +642,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   }
 
   Widget _buildPdfReader(BookModel book) {
-    final pdfData = ref.read(bookRepositoryProvider.notifier).getRawFileData(widget.bookId);
+    final pdfData = _pdfData;
 
     if (pdfData == null) {
       return Scaffold(
@@ -690,7 +697,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 children: [
                   _buildProgressBar(book),
                   Expanded(
-                    child: buildPdfView(pdfData, 'pdf-${widget.bookId}'),
+                    child: PdfPages(
+                      key: ValueKey(widget.bookId),
+                      data: pdfData,
+                      initialPage: _currentChapter,
+                      onPageChanged: (page, pageCount) {
+                        setState(() => _currentChapter = page);
+                        _repo.updatePdfPage(widget.bookId, page, pageCount);
+                      },
+                    ),
                   ),
                 ],
               ),
@@ -762,8 +777,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   }
 
   Widget _buildProgressBar(BookModel book) {
-    final totalProgress =
-        (_currentChapter + _readingProgress) / book.chapters.length;
+    final totalProgress = book.format == 'pdf'
+        ? book.progressPercent
+        : (_currentChapter + _readingProgress) / book.chapters.length;
     return Container(
       height: 3,
       width: double.infinity,

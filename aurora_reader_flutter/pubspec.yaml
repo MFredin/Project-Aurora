@@ -56,9 +56,12 @@ dependencies:
   crypto: ^3.0.6
   cloud_firestore: ^5.6.0
   firebase_storage: ^12.4.0
+  pdfx: ^2.11.1
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
   flutter_lints: ^3.0.1
 
