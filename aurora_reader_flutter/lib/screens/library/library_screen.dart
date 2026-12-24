@@ -1400,7 +1400,9 @@ class _ResumeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percent = (book.progressPercent * 100).clamp(0, 100).round();
-    final where = book.chapters.isEmpty
+    final where = book.progress.pageCount > 0
+        ? 'Page ${book.progress.currentChapter + 1} of ${book.progress.pageCount} · $percent%'
+        : book.chapters.isEmpty
         ? book.author
         : 'Chapter ${book.progress.currentChapter + 1} of ${book.chapters.length} · $percent%';
     return Container(
