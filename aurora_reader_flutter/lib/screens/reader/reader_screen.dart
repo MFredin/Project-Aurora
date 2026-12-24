@@ -12,7 +12,7 @@ import '../../core/theme/aurora_widgets.dart';
 import '../../providers/service_providers.dart';
 import '../../services/ai/vocabulary_service.dart';
 import '../../services/dictionary/dictionary_service.dart';
-import 'pdf_view_stub.dart'
+import 'pdf_view_native.dart'
     if (dart.library.html) 'pdf_view_web.dart';
 
 class ReaderScreen extends ConsumerStatefulWidget {

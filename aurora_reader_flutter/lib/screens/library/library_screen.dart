@@ -682,7 +682,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
-  /// A PDF is shown by the browser; everything else needs parsed chapters.
+  /// A PDF is shown page by page; everything else needs parsed chapters.
   /// Imported reading history has neither, so it opens its details instead.
   bool _canRead(BookModel book) =>
       book.chapters.isNotEmpty || book.format == 'pdf';
