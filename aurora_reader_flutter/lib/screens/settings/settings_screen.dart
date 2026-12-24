@@ -1,3 +1,4 @@
+import '../../widgets/privacy_link.dart';
 import '../../widgets/delete_account_dialog.dart';
 import '../../providers/sync_provider.dart';
 import 'dart:convert';
@@ -241,6 +242,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         fontSize: 13,
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    const PrivacyLink(),
                     const SizedBox(height: 4),
                     Text(
                       'Thought travels. Memory returns.',

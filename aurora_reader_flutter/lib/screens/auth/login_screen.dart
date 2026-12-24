@@ -1,3 +1,4 @@
+import '../../widgets/privacy_link.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -232,7 +233,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 8),
+                    const PrivacyLink(),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
